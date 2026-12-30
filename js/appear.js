@@ -1,11 +1,11 @@
 /* ==========================================================================
    APPEAR — how things come in on the about page, once they are scrolled to.
    The portrait starts as a turning record that opens up, the photos of the
-   hobbies stand up out of an equalizer, the globe comes with sound waves going
-   out from it, and over the photos of the Travel gallery an equalizer stands
+   hobbies stand up out of an equalizer, the bars of one run out along
+   a spiral and uncover the globe, and over the photos of the Travel gallery an equalizer stands
    upright and slides from left to right. Words just fade in.
    `.mz` waits until it is scrolled to, `.mz.late` also until the page has been
-   scrolled at all. data-as: record, levels, waves, beam, or nothing.
+   scrolled at all. data-as: record, levels, spiral, beam, or nothing.
    ========================================================================== */
 (function () {
   const BAR = 5, STEP = 11, HIGH = 46; // how thick the bars are, how far from one to the next, how long at most
@@ -41,13 +41,32 @@
     el.style.clipPath = "inset(100% 0 0 0)"; a.addEventListener("finish", end); a.addEventListener("cancel", end); requestAnimationFrame(go);
     return a;
   }
-  /** the globe, with three waves going out from it */
-  function waves(el, delay) {
-    range(3, (i) => { const r = Object.assign(document.createElement("i"), { className: "wave" }); r.setAttribute("aria-hidden", "true"); el.prepend(r); r.animate([{ scale: 0.55, opacity: 0 }, { opacity: 0.75, offset: 0.25 }, { scale: 1.22, opacity: 0 }], { duration: 1700, delay: delay + 180 + i * 230, fill: "both", easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => r.remove(); });
-    return el.animate([{ opacity: 0, scale: 0.72 }, { opacity: 1, offset: 0.4 }, { opacity: 1, scale: 1 }], { duration: 1200, delay, fill: "backwards", easing: "cubic-bezier(.2,.8,.2,1)" });
+  /** the globe: the bars of an equalizer run out along a spiral that turns, from the middle to its rim, and uncover it as they go. There they stand all round for a moment and sink into it */
+  function spiral(el) {
+    const W = el.offsetWidth, R = W * 0.464, long = Math.min(54, Math.max(22, W * 0.085)), S = Math.ceil(2 * (R + long + 6)), d = Math.min(2, devicePixelRatio || 1), n = Math.round((2 * Math.PI * R) / 11.5), step = (2 * Math.PI) / n, full = 3 * 2 * Math.PI, soft = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+    const c = Object.assign(document.createElement("canvas"), { className: "spiral", width: Math.ceil(S * d), height: Math.ceil(S * d) }), g = c.getContext("2d"), ball = el.querySelector("canvas"), asked = performance.now();
+    c.setAttribute("aria-hidden", "true"); c.style.cssText = `width:${S}px;height:${S}px;left:${el.offsetLeft + (W - S) / 2}px;top:${el.offsetTop + (el.offsetHeight - S) / 2}px`; g.strokeStyle = getComputedStyle(el).getPropertyValue("--green"); g.lineCap = "round"; el.after(c);
+    const a = el.animate([{ opacity: 1 }, { opacity: 1 }], 2700), end = () => { c.remove(); if (!el.parentElement.querySelector(".spiral")) el.style.clipPath = ""; };
+    const go = () => {
+      if (a.playState === "paused" && (!ball.offsetWidth || ball.matches(".ready") || performance.now() - asked > 1500)) a.play(); // the globe has to be there first
+      if (a.playState === "paused") return requestAnimationFrame(go);
+      if (a.playState !== "running") return;
+      const p = Math.min(1, (a.currentTime || 0) / 2700), t = performance.now() / 1000, q = Math.min(1, p / 0.64), way = (q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q)) * (full + 2 * Math.PI), spin = 5.4 * (1 - (1 - p) ** 2.2), sink = 1 - soft(0.72, 0.98, p), wider = 1 + 0.3 * soft(0.6, 0.86, p), shape = [];
+      for (let k = 0; k <= 120; k++) { const v = way - 2 * Math.PI * (1 - k / 120), r = R * Math.min(1, Math.max(0, v / full)) * wider; shape.push(`${(W / 2 + r * Math.cos(v + spin)).toFixed(1)}px ${(W / 2 + r * Math.sin(v + spin)).toFixed(1)}px`); }
+      el.style.clipPath = `polygon(${shape.join()})`;
+      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, S, S); g.translate(S / 2, S / 2); g.globalAlpha = soft(0, 0.05, p) * (1 - soft(0.92, 1, p));
+      for (let k = Math.floor(way / step), last = Math.max(1, k - n + 1); k >= last; k--) { // the last turn of it. The waves close round the ring, and neighbours are always close to each other
+        const v = k * step, r = R * Math.min(1, v / full), thick = Math.min(5, r * step * 0.48); if (thick < 0.9) continue;
+        const h = long * sink * (0.14 + 0.86 * (0.5 + 0.5 * Math.sin(6 * v - t * 8)) * (0.64 + 0.36 * Math.sin(4 * v + t * 5))) * (0.3 + 0.7 * (r / R)) * (0.6 + 0.4 * Math.exp((v - way) * 0.6)), x = Math.cos(v + spin), y = Math.sin(v + spin);
+        g.lineWidth = thick; g.beginPath(); g.moveTo(x * r, y * r); g.lineTo(x * (r + h), y * (r + h)); g.stroke();
+      }
+      requestAnimationFrame(go);
+    };
+    a.pause(); el.style.clipPath = "circle(0)"; a.addEventListener("finish", end); a.addEventListener("cancel", end); requestAnimationFrame(go);
+    return a;
   }
   const rise = (el, delay) => el.animate([{ opacity: 0, translate: "0 20px" }, { opacity: 1, translate: "0 0" }], { duration: 700, delay, fill: "backwards", easing: "cubic-bezier(.2,.8,.2,1)" });
-  const OWN = { record, levels, waves };
+  const OWN = { record, levels, spiral };
 
   /** the row of bars, `long` pixels of it. They stand on the edge that uncovers the page, or, `upright`, trail to the left of it */
   class Bars {
@@ -107,7 +126,7 @@
     /** a photo, the globe, or something that just rises */
     play(x, how, delay) {
       const a = how(x, delay); a.of = x; this.own.add(a);
-      a.onfinish = a.oncancel = () => { this.own.delete(a); if (a.playState === "idle") x.querySelectorAll(".groove, .wave").forEach((i) => i.remove()); };
+      a.onfinish = a.oncancel = () => { this.own.delete(a); if (a.playState === "idle") x.querySelectorAll(".groove").forEach((i) => i.remove()); };
     }
     done(x, r) { cancelAnimationFrame(r.frame); r.bars.remove(); this.bars.delete(x); x.style.clipPath = ""; x.classList.remove("sliding"); }
 

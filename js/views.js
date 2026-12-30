@@ -118,8 +118,10 @@
   /* ---------- Hobbies and travel ---------- */
   /** a picture in its frame, or what stands in for it until there is one */
   const frame = (src, alt, blank = "") => (src ? `<img src="${src}" alt="${alt}" loading="lazy" draggable="false">` : blank);
+  /** the line below the last section of a tab */
+  const last = `<div class="part last"><i class="seam"></i></div>`;
   const hobbies = () => `<ul class="prints wrap">${S.hobbies.map((h) => `
-    <li class="print" style="--r:${h.shape}"><div class="pic mz${h.photo ? "" : " is-blank"}" data-as="levels">${frame(h.photo, h.title, `<svg class="sketch" viewBox="0 0 200 200" aria-hidden="true">${SKETCHES[h.id]}</svg>`)}</div><h2 class="mz">${h.title}</h2></li>`).join("")}</ul>`;
+    <li class="print" style="--r:${h.shape}"><div class="pic mz${h.photo ? "" : " is-blank"}" data-as="levels">${frame(h.photo, h.title, `<svg class="sketch" viewBox="0 0 200 200" aria-hidden="true">${SKETCHES[h.id]}</svg>`)}</div><h2 class="mz">${h.title}</h2></li>`).join("")}</ul>${last}`;
 
   /** the outline of a country, for a slide without a photo */
   const outline = (id) => `<svg class="outline" viewBox="0 0 ${M.lands[id].size.join(" ")}" aria-hidden="true"><path d="${M.lands[id].near}"/></svg>`;
@@ -136,7 +138,7 @@
   const caption = (x, c) => `<p class="cap">${where(x, c)}</p>`;
   const travel = () => `
     <section class="atlas" aria-label="Globe with the cities I’ve been to">
-      <div class="at-globe mz" data-as="waves"><canvas aria-hidden="true"></canvas><i class="at-spot" aria-hidden="true"></i></div>
+      <div class="at-globe mz" data-as="spiral"><canvas aria-hidden="true"></canvas><i class="at-spot" aria-hidden="true"></i></div>
       <ul class="at-list wrap mz" aria-label="Countries I’ve been to">${S.travel.map((c) => `<li><button class="cap" data-land="${c.id}">${c.name}</button></li>`).join("")}</ul>
     </section>
     <section class="reel" aria-roledescription="carousel" aria-labelledby="reel-title"><i class="seam"></i>
@@ -148,7 +150,7 @@
         <button data-slide="0" class="pl-toggle">${I.pause}</button>
         <button data-slide="1" aria-label="Forward">${I.next}</button>
       </div>
-    </section>`;
+    </section>${last}`;
 
   /** the cities of a country: under the names of their states, both by the alphabet, or without states one after another. Those that sparkle have a star beside them. `data-city` is the number of the dot */
   const cityList = (c) => {
@@ -186,7 +188,7 @@
         ${block("Education", `<p class="big">${E.school}</p><p>${E.degree}</p><p class="dim">${E.location}. ${E.dates}.</p>`)}
         ${block("Coursework", `<ul class="courses">${E.coursework.map((c) => `<li><span>${c.code}</span>${c.name}</li>`).join("")}</ul>`)}
         ${block("Organizations", `<ul class="courses">${E.organizations.map((o) => `<li>${o}</li>`).join("")}</ul>`)}
-        <div class="part"><i class="seam"></i></div>`],
+        ${last}`],
       hobbies: ["Hobbies", hobbies()],
       travel: ["Travel", travel()],
     };
