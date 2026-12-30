@@ -25,7 +25,7 @@ window.SITE = {
     ],
     intro:
       "Computer Science student at Texas A&M building full-stack analytics platforms, machine learning systems, and AI automation — from NBA Monte Carlo simulations to airline demand forecasting.",
-    location: "College Station, TX",
+    location: "Austin, TX",
     phone: "512-648-7227",
     email: "sdkatragadda@gmail.com",
     linkedin: "https://www.linkedin.com/in/saideep-katragadda-85907a2ba",

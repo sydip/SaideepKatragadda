@@ -3,7 +3,7 @@
    the photo, the highlights, the room with the records, and from there
    a flight down to its record player, where each track of the record holds
    some skills (js/turntable.js draws it).
-   #/about, #/about/hobbies, #/about/travel, #/about/travel/<id>, #/projects/<id>, #/experience/<id>, #/skills/<id>, #/resume open directly.
+   #/about, #/about/hobbies, #/about/travel, #/about/travel/<id>, #/projects/<id>, #/experience/<id>, #/skills/<id>, #/resume, #/phone open directly.
    ========================================================================== */
 (function () {
   const S = window.SITE, C = window.Covers, LISTS = Views.lists;
@@ -478,6 +478,7 @@
     return `translate(${r.left + r.width / 2 - b.left - (x + w / 2) * u * k}px,${r.top + r.height / 2 - b.top - (y + h / 2) * u * k}px) scale(${k})`;
   }
   function showResume() { if (finish) finish(); raise(Views.resume(), "for-resume", begin("resume"), "#/resume"); }
+  function showPhone() { if (finish) finish(); raise(Views.phone(), "for-phone", begin("phone"), "#/phone"); }
 
   const tracks = $$(".fav");
   /** takes a country off the globe, or puts it back (null), a moment after what covers it has come or gone */
@@ -542,12 +543,13 @@
       return void spin(piece, [to ? { transform: "none" } : { transform: "none", opacity: 1 }, to ? { transform: onMap(piece, id, to) } : { transform: "none", opacity: 0 }], to ? 520 : 300, { easing: to ? "cubic-bezier(.5,0,.2,1)" : "ease", fill: "forwards" }).finished.then(done);
     }
     if (kind === "resume") return void spin($(".folder", stage), [{ transform: "none", opacity: 1 }, { transform: "translateY(60px)", opacity: 0 }], 440, { easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" }).finished.then(done);
+    if (kind === "phone") return void spin($(".number", stage), [{ transform: "none", opacity: 1 }, { transform: "scale(.95)", opacity: 0 }], 260, { easing: "ease", fill: "forwards" }).finished.then(done);
     mark(false); // everything fades out (css), and what it came from is back in its place
     for (const el of $$(".fav-deck, .rec-sleeve", open.from)) spin(el, [{ opacity: 0 }, { opacity: 1 }], 420, { easing: "ease" });
     setTimeout(done, 340);
   }
   function step(n) {
-    if (!open || open.kind === "resume" || stage.classList.contains("closing")) return;
+    if (!open || /^(resume|phone)$/.test(open.kind) || stage.classList.contains("closing")) return;
     if (open.kind === "travel") { const list = LISTS.travel, i = list.findIndex((x) => x.id === open.id); show("travel", list[(i + n + list.length) % list.length].id); }
     else if (n) show(...beside(open.kind, open.id, n));
     else return paused(!$(".deck", stage).classList.contains("paused"));
@@ -571,6 +573,11 @@
       if (e.ctrlKey || e.metaKey || e.shiftKey) return; // still a normal link for opening in a new tab
       e.preventDefault();
       return showResume();
+    }
+    if (hit("[data-phone]")) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      return showPhone();
     }
     if (stepper) return step(+stepper.dataset.step);
     if (hit(".shut") || t.matches(".veil, .scene")) return close();
@@ -738,6 +745,7 @@
   function route(first) {
     const [, sec, id] = location.hash.match(/^#\/?([\w-]+)(?:\/(.+))?$/) || [], quick = first === true;
     if (sec === "resume") return showResume();
+    if (sec === "phone") return showPhone();
     if (open) close(true);
     if (track && !(sec === "skills" && id)) lift();
     if (sec === "about") {

@@ -42,13 +42,13 @@
   const bar = () => `<span class="pl-art"></span><span class="pl-text"><b></b><small></small></span>
     <button data-step="-1" aria-label="Previous record">${I.prev}</button><button data-step="0" aria-label="Pause" class="pl-toggle">${I.pause}</button><button data-step="1" aria-label="Next record">${I.next}</button>`;
 
-  /** where else they are, as round buttons with the logos of those places, beside the light switch */
+  /** where else they are, as round buttons beside the light switch, drawn in thin lines like it */
   const reach = () => `<nav class="reach" aria-label="Contact">${[
-    ["LinkedIn", `href="${P.linkedin}"${ext(P.linkedin)}`, "0 0 24 24", '<path fill="#fff" d="M2.4 2.4h19.2v19.2H2.4z"/><path fill="#0a66c2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>'],
-    ["GitHub", `href="${P.github}"${ext(P.github)}`, "0 0 16 16", '<path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>'],
-    ["Resume", `href="${P.resume}" data-resume`, "0 0 24 24", '<path fill="var(--green)" d="M5.6 0h8.6L21 6.8v14.8a2.4 2.4 0 0 1-2.4 2.4h-13a2.4 2.4 0 0 1-2.4-2.4V2.4A2.4 2.4 0 0 1 5.6 0z"/><path fill="#0f7a37" d="M14.2 0 21 6.8h-5a1.8 1.8 0 0 1-1.8-1.8z"/><path fill="#fff" d="M9.3 6.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM5.8 14.3c0-1.9 1.5-3 3.5-3s3.5 1.1 3.5 3zM6.6 16.7h11v1.5h-11zM6.6 19.5h8v1.5h-8z"/>'],
-    ["Gmail", `href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=${P.email}" target="_blank" rel="noopener"`, "52 42 88 66", '<path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.690 6 6 6"/><path fill="#34a853" d="M120 108h14c3.320 0 6-2.690 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.420-8.470-11.650-14.4-7.200"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.940-4.450-14.4-.220-14.4 7.200"/>'],
-  ].map(([name, to, box, art], i) => `<a class="glass" data-glass="soft" style="--i:${i}" ${to} aria-label="${name}" data-tip="${name}"><svg viewBox="${box}" aria-hidden="true">${art}</svg></a>`).join("")}</nav>`;
+    ["LinkedIn", `href="${P.linkedin}"${ext(P.linkedin)}`, '<circle cx="5.8" cy="5.6" r=".7" fill="currentColor"/><path d="M5.8 10.2v8.8M11 19v-8.8M11 14.3c0-2.7 1.6-4.3 3.9-4.3 2.5 0 3.9 1.6 3.9 4.4V19"/>'],
+    ["GitHub", `href="${P.github}"${ext(P.github)}`, '<path d="M9.2 20.9v-3.1c0-.9.3-1.6.8-2.1-3-.4-5.3-1.8-5.3-5.5 0-1.3.4-2.4 1.2-3.3-.3-1-.2-2.2.2-3.4 1.2.1 2.3.6 3.3 1.3a11.5 11.5 0 0 1 5.2 0c1-.7 2.1-1.2 3.3-1.3.4 1.2.5 2.4.2 3.4.8.9 1.2 2 1.2 3.3 0 3.7-2.3 5.1-5.3 5.5.5.5.8 1.2.8 2.1v3.1M9.2 18.4c-2.5.6-3.6-.5-4.5-2-.3-.6-.7-1-1.4-1.2"/>'],
+    ["Resume", `href="${P.resume}" data-resume`, '<path d="M13.6 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.4zM13.6 3v5.4H19M8.7 13h6.6M8.7 16.7h4.4"/>'],
+    ["Gmail", `href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=${P.email}" target="_blank" rel="noopener"`, '<path d="M5.2 5.2h13.6A2.2 2.2 0 0 1 21 7.4v9.2a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 16.6V7.4a2.2 2.2 0 0 1 2.2-2.2zM3.6 6.3 12 12.9l8.4-6.6"/>'],
+  ].map(([name, to, art], i) => `<a class="glass" data-glass="soft" style="--i:${i}" ${to} aria-label="${name}" data-tip="${name}"><svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg></a>`).join("")}</nav>`;
 
   /* ---------- Pieces of the pages ---------- */
   const photo = `<img src="${P.photo}" width="820" height="820" alt="${P.name} beside a fountain at night">`;
@@ -86,6 +86,7 @@
             <a href="${P.linkedin}"${ext(P.linkedin)}>LinkedIn</a>
             <a href="${P.github}"${ext(P.github)}>GitHub</a>
             <a href="mailto:${P.email}">Email</a>
+            <a href="#/phone" data-phone aria-haspopup="dialog">Phone</a>
           </p>
         </div>
         <figure class="me"><div class="me-ring"><a class="me-print" href="#/about" tabindex="-1" aria-hidden="true">${photo}</a>${curves}</div><figcaption><a class="me-link glass go" data-glass="soft" href="#/about">About me${I.arrow}</a></figcaption></figure>
@@ -238,6 +239,14 @@
         ${it.stats ? `<dl class="ln-stats">${it.stats.map((s) => `<div><dd>${statText(s)}</dd><dt>${s.label}</dt></div>`).join("")}</dl>` : ""}
         ${stack.length ? `<h3>${isP ? "Tech stack" : "Skills used"}</h3><dl class="ln-stack">${stack.map((c) => `<div><dt>${c.name}</dt><dd>${c.skills.join(", ")}</dd></div>`).join("")}</dl>` : ""}`;
     },
+
+    /** the phone number, on a small pane of glass */
+    phone: () => `
+      <div class="number glass" data-glass>
+        <button class="shut" aria-label="Close">${I.close}</button>
+        <h2 id="stage-title" tabindex="-1">Phone</h2>
+        <a href="tel:+1${P.phone.replace(/\D/g, "")}">${P.phone}</a>
+      </div>`,
 
     /** the resume, as a page held in glass */
     resume: () => `

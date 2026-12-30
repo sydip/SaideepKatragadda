@@ -81,7 +81,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- What stays on the screen: the light switch, what comes next, the way home ---------- */
 .theme { position: fixed; z-index: 20; top: 18px; right: 22px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
-.theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+:is(.theme, .reach) svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .theme g, .theme .moon { transform-origin: 50% 50%; transition: transform .6s var(--ease), opacity .3s; }
 .theme .sun, [data-theme="dark"] .theme .moon { opacity: 0; transform: rotate(-70deg) scale(.5); }
 [data-theme="dark"] .theme .sun { opacity: 1; transform: none; }
@@ -89,7 +89,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* where else to find them: under the light switch, or in a row beside it on upright screens. They come out of it once the first screen is behind */
 .reach a { position: fixed; z-index: 19; top: calc(18px + (var(--i) + 1) * 58px); right: 22px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); opacity: 0; visibility: hidden; translate: 0 calc((var(--i) + 1) * -58px); scale: .6; transition: translate .55s var(--ease), scale .55s var(--ease), opacity .3s, visibility 0s .55s; }
 .reach.on a { opacity: 1; visibility: visible; translate: 0 0; scale: 1; transition-delay: calc(var(--i) * 45ms), calc(var(--i) * 45ms), calc(var(--i) * 45ms), 0s; } .reach a:active { scale: .93; transition-delay: 0s; }
-.reach svg { width: 23px; height: 23px; } html.locked .reach a { margin-right: var(--gap, 0px); }
+.reach svg { transition: stroke .2s; } @media (hover: hover) { .reach a:hover svg { stroke: var(--accent); } } html.locked .reach a { margin-right: var(--gap, 0px); }
 .back { position: fixed; z-index: 20; top: 18px; left: 22px; height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 17px 0 12px; border-radius: 99px; font-size: 15.5px; text-decoration: none; }
 /* at the foot of the screen: on to the next part, and from the records onwards back to the top. */
 .ways { position: fixed; z-index: 15; left: 50%; bottom: 20px; translate: -50% 0; display: grid; pointer-events: none; transition: left .5s var(--ease), translate .5s var(--ease); }
@@ -126,7 +126,7 @@ h1 { font-size: clamp(46px, 7.1vw, 104px); line-height: .95; }
 /* an equalizer on its side: its bars reach over the words from the left, and the words are cut off where they end (js/app.js) */
 .role { position: relative; } .role-now { display: block; width: fit-content; }
 .role-eq { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; } .role-eq u { position: absolute; left: 0; width: 100%; border-radius: 0 2px 2px 0; background: var(--green); translate: -100% 0; }
-.links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 28px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px clamp(10px, 2.3vw, 24px); margin-top: 28px; }
 .links a, .foot a { text-underline-offset: 5px; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); transition: text-decoration-color .2s, color .2s; }
 .links a:hover, .foot a:hover { color: var(--accent); text-decoration-color: currentColor; }
 
@@ -464,6 +464,15 @@ h1 { font-size: clamp(46px, 7.1vw, 104px); line-height: .95; }
 .paper a { position: absolute; top: 5.63%; height: 1.76%; border-radius: 2px; } .paper a:hover { background: rgba(30, 215, 96, .24); }
 .desk.big .paper { width: max(152%, 900px); }
 
+/* ---------- The phone number: a small pane of glass in the middle ---------- */
+.for-phone { display: grid; place-items: center; padding: 20px; }
+.number { position: relative; width: min(430px, 100%); padding: 30px 34px 36px; border-radius: 34px; text-align: center; }
+.open:not(.closing) .number { animation: pop .5s var(--ease) both; }
+.number .shut { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; }
+.number h2 { font-size: 20px; color: var(--ink-2); }
+.number a { display: block; width: fit-content; margin: 12px auto 0; font: 400 clamp(29px, 9vw, 42px) / 1.15 var(--display); font-synthesis: none; white-space: nowrap; text-decoration: none; transition: color .2s; }
+.number a:hover { color: var(--accent); }
+
 /* hover label */
 .tip { position: fixed; z-index: 60; left: 0; top: 0; max-width: min(340px, calc(100vw - 20px)); padding: 9px 15px; border-radius: 16px; font-size: 14.5px; line-height: 1.35; pointer-events: none; opacity: 0; visibility: hidden; scale: .94; transition: opacity .18s, scale .3s var(--ease), visibility 0s .18s; }
 .tip.on { opacity: 1; visibility: visible; scale: 1; transition-delay: 0s; }
@@ -549,7 +558,7 @@ h1 { font-size: clamp(46px, 7.1vw, 104px); line-height: .95; }
   .theme, .scene > .shut { top: 12px; right: 12px; width: 44px; height: 44px; } .back { top: 12px; left: 12px; height: 44px; }
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 60px 84px; gap: 26px; align-content: center; }
   .facts { margin-top: 22px; font-size: clamp(13.5px, 3.95vw, 15.5px); } .facts > div { grid-template-columns: min(136px, 35vw) 1fr; gap: 8px; padding-block: 9px; } .facts dt { text-wrap: balance; }
-  .links { margin-top: 18px; }
+  .links { margin-top: 18px; column-gap: clamp(10px, 4.2vw, 24px); font-size: min(1em, 4.25vw); } /* all five in one row */
   .me { padding-bottom: 62px; } .ways { bottom: 14px; } .way { height: 42px; font-size: 14.5px; }
 
   .at-globe { width: min(100vw - 12px, max(100svh - 322px, 300px)); }
