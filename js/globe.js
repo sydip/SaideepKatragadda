@@ -76,7 +76,7 @@
     gl_Position = see > 0. && (kind.x > .5) == (stars > .5) ? vec4(c.xy * FILL, 0., 1.) : vec4(2., 2., 0., 1.); w = px / (size * s);
   }`;
   const DOT = HEAD + `
-  in vec2 at; flat in float shines, see; in float w; out vec4 o; uniform vec3 green; uniform float beat, glint; // how far the pulse and the sparkle are; less than 0: neither moves
+  in vec2 at; flat in float shines, see; in float w; out vec4 o; uniform vec3 green, spark; uniform float beat, glint; // how far the pulse and the sparkle are; less than 0: neither moves
   float star(vec2 q, float far) { q = sqrt(abs(q) / far); return smoothstep(1.08, .70, q.x + q.y); } // four fine points that reach that far
   float flash(float t, float at, float wide) { t = (t - at) / wide; return exp(-t * t); }
   void main() {
@@ -84,11 +84,11 @@
     float k = min(beat / .7, 1.), grow = 1. + 1.5 * (1. - (1. - k) * (1. - k));
     float ring = beat < 0. || shines > .5 ? 0. : (1. - smoothstep(-f * .5, f * .5, length(at) - grow)) * .55 * (1. - k) * (1. - k);
     vec4 c = vec4(green, 1.) * ring; c = mix(c, vec4(green, 1.), solid);
-    if (shines > .5 && glint >= 0.) { // light flashes out of it, strongly and then once more a little; the next one does so in between
-      float t = fract(glint + (shines - 1.) * .5), much = flash(t, .22, .075) + .6 * flash(t, .52, .055);
+    if (shines > .5 && glint >= 0.) { // light flashes out of it, strongly and then once more a little
+      float much = flash(glint, .22, .075) + .6 * flash(glint, .52, .055);
       float points = max(star(at, 1. + 2.6 * much), .8 * star(mat2(.7071, .7071, -.7071, .7071) * at, .7 + 1.1 * much)), core = exp(-dot(at, at) * .8), r2 = dot(at, at);
-      c = mix(c, vec4(mix(green, vec3(1.), .6), 1.), .34 * much * exp(-r2 * .30)); // a soft shine round it
-      c = mix(c, vec4(1.), clamp(much * max(points, core), 0., 1.));
+      c = mix(c, vec4(spark, 1.), .22 * much * exp(-r2 * .42)); // a soft shine round it
+      c = mix(c, vec4(spark, 1.), clamp(much * max(points, core), 0., 1.));
     }
     o = c * see;
   }`;
@@ -143,7 +143,7 @@
         if (j <= i) return; const d = b.map((v, k) => v - a[k]), l = Math.hypot(...d) || 1e-6, gap = this.dot * 2.1, k = Math.max(0, gap - l) / l, [m, o] = [0.5, 0.5];
         if (k) for (let q = 0; q < 3; q++) { a[q] -= d[q] * k * m; b[q] += d[q] * k * o; }
       }));
-      this.where = at.map((p) => { const l = Math.hypot(...p); return p.map((v) => v / l); }); this.told = null; let k = 0; this.kinds = this.cities.map((c) => (c.shines ? (k++ % 2) + 1 : 0)); // two kinds, which sparkle by turns
+      this.where = at.map((p) => { const l = Math.hypot(...p); return p.map((v) => v / l); }); this.told = null;
     }
     /** how the ball is turned: from places on it to the screen (right, up, towards you) */
     matrix() { const [a, b, c, d] = [Math.cos(this.lon * RAD), Math.sin(this.lon * RAD), Math.cos(this.lat * RAD), Math.sin(this.lat * RAD)]; return mul([1, 0, 0, 0, c, d, 0, -d, c], [a, 0, b, 0, 1, 0, -b, 0, a]); }
@@ -152,7 +152,7 @@
       const { gl, canvas } = this, w = Math.min(1500, Math.round(W * Math.min(devicePixelRatio || 1, 2.5))), D = W * FILL, m = this.matrix(), px = 2 / (w * FILL);
       if (canvas.width !== w) { canvas.width = w; canvas.height = w; }
       if (this.sized !== D) this.size(D);
-      if (this.told !== this.town) { this.told = this.town ?? null; this.where.forEach((p, i) => this.spots.v.set([...p, this.kinds[i], i === this.town ? 1.55 : 1], i * 5)); gl.bindBuffer(gl.ARRAY_BUFFER, this.spots.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.spots.v); }
+      if (this.told !== this.town) { this.told = this.town ?? null; this.where.forEach((p, i) => this.spots.v.set([...p, this.cities[i].shines ? 1 : 0, i === this.town ? 1.55 : 1], i * 5)); gl.bindBuffer(gl.ARRAY_BUFFER, this.spots.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.spots.v); }
       const css = getComputedStyle(canvas), rgb = (v) => v.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255), beat = this.still ? -1 : (now / 1000 / PULSE) % 1;
       gl.viewport(0, 0, w, w); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       const all = ({ p, at }, back) => { gl.useProgram(p); gl.uniformMatrix3fv(at.turn, false, m); gl.uniform1f(at.back, back); gl.uniform1f(at.px, px); };
@@ -160,7 +160,7 @@
         all(this.ball, back); const a = this.ball.at; gl.uniform1i(a.coasts, 0); gl.uniform1i(a.lands, 1); gl.uniform1f(a.night, this.night); gl.uniform1f(a.lit, this.lands.indexOf(this.lit) + 1); gl.uniform1f(a.litBy, this.litBy); gl.uniform1f(a.gone, this.lands.indexOf(this.gone) + 1);
         gl.bindVertexArray(this.sheet); gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (back) continue; // no dots show through the frosted glass
-        all(this.dots, 0); const b = this.dots.at; gl.uniform1f(b.size, this.dot); gl.uniform1f(b.beat, beat); gl.uniform1f(b.glint, this.still ? -1 : (now / 1000 / SPARKLE) % 1); gl.uniform3fv(b.green, rgb(css.color));
+        all(this.dots, 0); const b = this.dots.at; gl.uniform1f(b.size, this.dot); gl.uniform1f(b.beat, beat); gl.uniform1f(b.glint, this.still ? -1 : (now / 1000 / SPARKLE) % 1); gl.uniform3fv(b.green, rgb(css.color)); gl.uniform3fv(b.spark, rgb(css.stroke));
         gl.bindVertexArray(this.marks); for (const stars of [0, 1]) { gl.uniform1f(b.stars, stars); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.cities.length); }
       }
       this.onframe();

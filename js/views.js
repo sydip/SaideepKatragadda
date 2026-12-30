@@ -124,8 +124,8 @@
   /** the outline of a country, for a slide without a photo */
   const outline = (id) => `<svg class="outline" viewBox="0 0 ${M.lands[id].size.join(" ")}" aria-hidden="true"><path d="${M.lands[id].near}"/></svg>`;
 
-  /** what the label over a dot says: "Detroit, MI", "Doha, QAT"; the home town is only its name */
-  const label = (c, [name, , , state, mark]) => (mark === "home" ? name : `${name}, ${state || c.short}`);
+  /** what the label over a dot says: "Detroit, MI", "Doha, QAT" */
+  const label = (c, [name, , , state]) => `${name}, ${state || c.short}`;
   /** the cities of some countries as dots over a map, those with a mark sparkle; `put` says where on it a latitude and longitude fall. js/app.js keeps them apart */
   const dots = (countries, put, [w, h]) => countries.flatMap((c) => c.cities.map((city) => {
     const [, lat, lon, , mark] = city, [x, y] = put(c.id, lat, lon), X = ((x / w) * 100).toFixed(3), Y = ((y / h) * 100).toFixed(3);
@@ -150,14 +150,21 @@
       </div>
     </section>`;
 
+  /** the cities of a country: under the names of their states, both by the alphabet, or without states one after another. Those that sparkle have a star beside them. `data-city` is the number of the dot */
+  const cityList = (c) => {
+    const item = (city) => `<li data-city="${c.cities.indexOf(city)}">${city[0]}${city[4] ? `<i class="star" aria-hidden="true"></i>` : ""}</li>`, states = [...new Set(c.cities.map((x) => x[3]).filter(Boolean))].map((s) => [S.states[s] || s, s]).sort((a, b) => a[0].localeCompare(b[0]));
+    if (!states.length) return `<ul class="land-cities">${c.cities.map(item).join("")}</ul>`;
+    return `<div class="land-cities by-state">${states.map(([name, s]) => `<section><h3>${name}</h3><ul>${c.cities.filter((x) => x[3] === s).sort((a, b) => a[0].localeCompare(b[0])).map(item).join("")}</ul></section>`).join("")}</div>`;
+  };
+
   /** a country off the map, as large as the screen allows, with the cities; under it the photos from there */
   function land(c) {
     const { near, size } = M.lands[c.id], [w, h] = size, own = [...S.highlights.filter((x) => x.photo && x.country === c.id), ...(c.photos || [])], none = !own.length;
     return `
-      <div class="land-top">
+      <div class="land-top${new Set(c.cities.map((x) => x[3])).size > 6 ? " many" : ""}">
         <div class="land-words"><h2 id="stage-title" tabindex="-1">${c.name}</h2>
-          <ul class="land-cities">${c.cities.map((city, i) => `<li data-city="${i}">${city[3] ? label(c, city) : city[0]}</li>`).join("")}</ul>
-          <button class="land-go glass go" data-glass="soft" data-spot>See the photos${I.arrow}</button></div>
+          ${cityList(c)}
+          <button class="land-go glass go" data-glass="soft" data-spot aria-label="See the photos"><span><i>See the </i>photos</span>${I.arrow}</button></div>
         <div class="land-piece" style="--ar:${(w / h).toFixed(4)}"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${near}"/></svg>
           <div class="cities" aria-hidden="true">${dots([c], M.near, size)}</div></div>
       </div>

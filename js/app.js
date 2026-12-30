@@ -440,6 +440,7 @@
     mark(true);
     raise(Views.land(c) + controls("country", c.name, list.indexOf(c), list.length), "for-land", swap, `#/about/travel/${c.id}`);
     const piece = $(".land-piece", stage);
+    for (const a of stage.getAnimations({ subtree: true })) if (/sparkle|twinkle|pulse/.test(a.animationName)) a.startTime = 0; // the dots keep time with those on the globe
     spread($(".cities", piece)); spreads.observe($(".cities", piece));
     for (const im of $$(".shots img", stage)) im.decode().then(() => im.closest("li").style.setProperty("--r", (im.naturalWidth / im.naturalHeight).toFixed(3))).catch(() => {}); // rows of photos in their own shapes
     if (still) return;

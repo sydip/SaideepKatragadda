@@ -128,7 +128,7 @@ window.SITE = {
       id: "ufcu",
       cover: "assets/covers/ufcu.webp",
       look: { colors: ["#191942","#e8641b","#ff9a5c","#1f5674"], art: "steps", title: "UFCU" },
-      role: "Software Engineer Intern",
+      role: "Software Developer Intern",
       org: "University Federal Credit Union (UFCU)",
       location: "Austin, TX",
       dates: "Jun 2026 – Aug 2026",
@@ -316,7 +316,7 @@ window.SITE = {
   /* "Highlights" on the front page: four records, by section and id. `note` is the line under the name. */
   favorites: [
     { open: "projects/lead-router", note: "Salesforce Ignite Challenge" },
-    { open: "experience/ufcu", note: "Software Engineer Intern" },
+    { open: "experience/ufcu", note: "Software Developer Intern" },
     { open: "experience/american-airlines", note: "Software Engineer Team Lead" },
     { open: "projects/partswap", note: "AI Part-Substitution Agent" },
   ],
@@ -334,12 +334,14 @@ window.SITE = {
   ],
 
   /* The Travel tab: every city is a dot on the globe, [name, latitude, longitude, state], under its country. A label says the city and its state,
-     or without one the country's `short`. The ones marked "home" and "shines" sparkle like stars instead of pulsing; the label of "home" is only its name. A country's outline is
-     in js/map.js under the same `id`. Opened, a country shows its cities, and below them its photos: the ones from the
+     or without one the country's `short`. The ones marked "shines" sparkle like stars instead of pulsing. A country's outline is
+     in js/map.js under the same `id`. Opened, a country shows its cities, sorted by state where they have one, and below them its photos: the ones from the
      gallery, and any more listed here as photos: [{ photo: "assets/travel/…", city: "Ensenada" }, …] */
+  states: { AZ: "Arizona", CA: "California", FL: "Florida", GA: "Georgia", HI: "Hawaii", IN: "Indiana", KY: "Kentucky", MD: "Maryland", MI: "Michigan", MN: "Minnesota", MO: "Missouri", NC: "North Carolina",
+    NY: "New York", OR: "Oregon", PA: "Pennsylvania", SC: "South Carolina", TN: "Tennessee", TX: "Texas", ON: "Ontario", QC: "Quebec" }, // the headings on an opened country; a new state needs its name here
   travel: [
     { id: "united-states", name: "United States", cities: [
-      ["Atlanta", 33.749, -84.388, "GA"], ["Austin", 30.267, -97.743, "TX", "home"], ["Baltimore", 39.290, -76.612, "MD"], ["Big Island", 19.600, -155.520, "HI"], ["Buffalo", 42.886, -78.878, "NY"],
+      ["Atlanta", 33.749, -84.388, "GA"], ["Austin", 30.267, -97.743, "TX", "shines"], ["Baltimore", 39.290, -76.612, "MD"], ["Big Island", 19.600, -155.520, "HI"], ["Buffalo", 42.886, -78.878, "NY"],
       ["College Station", 30.628, -96.334, "TX", "shines"], ["Dallas", 32.777, -96.797, "TX"], ["Destin", 30.394, -86.496, "FL"], ["Detroit", 42.331, -83.046, "MI"],
       ["Durham", 35.994, -78.899, "NC"], ["Flagstaff", 35.198, -111.651, "AZ"], ["Houston", 29.760, -95.370, "TX"], ["Indianapolis", 39.768, -86.158, "IN"],
       ["Los Angeles", 34.052, -118.244, "CA"], ["Louisville", 38.253, -85.759, "KY"], ["Maui", 20.798, -156.332, "HI"], ["Memphis", 35.150, -90.049, "TN"],
