@@ -18,7 +18,7 @@
   if (still) root.classList.add("still");
   const home = $("#pg-home"), about = $("#pg-about"), hero = $("#home"), favs = $("#favorites"), walk = $("#walk"), set = $(".set");
   const room = $("#records"), recs = $$(".rec"), plate = $(".plate");
-  const skills = $("#skills"), view3d = $(".sk-view"), card = $(".sk-card"), names = $$(".sk-tracks button"), ways = $(".ways"), toSkills = $(".to-skills");
+  const skills = $("#skills"), view3d = $(".sk-view"), behind = $(".sk-wall"), card = $(".sk-card"), names = $$(".sk-tracks button"), ways = $(".ways"), toSkills = $(".to-skills");
 
   /* ---------------- Day and night ---------------- */
   $(".theme").insertAdjacentHTML("afterend", Views.reach());
@@ -157,15 +157,19 @@
     table.draw();
     if (!still) {
       room.style.transform = seen > 0 ? table.wall(room.offsetWidth, room.offsetHeight) : "";
-      fade(first, clamp(1 - seen / 0.1));
+      fade(first, clamp(1 - seen / 0.1)); fade([behind], table.shown());
       room.style.visibility = seen > 0.93 ? "hidden" : ""; flow();
       if (room.inert !== seen > 0.25) room.inert = !room.inert;
     }
     if (there) names.forEach((b, i) => { const s = table.spot(i); b.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) translate(-50%,-50%)`; b.style.height = s.h.toFixed(1) + "px"; });
   }
 
-  /** the liquid behind the pages rests when the wall is before it, the one on the wall when that is not to be seen */
-  function flow() { const y = scrollY; liquid.rest = !home.hidden && y > roomTop; pool.rest = home.hidden || y <= roomTop - innerHeight || (flows() ? y > flyAt : seen > 0.93); }
+  /** the liquid behind the pages rests when the wall is before it, the one on the wall when that is not to be seen. The one behind the record player is the page's, shown there too */
+  function flow() {
+    const y = scrollY, there = !home.hidden && (flows() ? y > flyAt - innerHeight : seen > 0.72);
+    if (there !== liquid.copies.has(behind)) there ? liquid.copy(behind) : liquid.end(behind);
+    liquid.rest = !home.hidden && y > roomTop && !there; pool.rest = home.hidden || y <= roomTop - innerHeight || (flows() ? y > flyAt : seen > 0.93);
+  }
   let ticking = false, warm = false;
   function onScroll() {
     ticking = false;

@@ -106,13 +106,13 @@
 
         <!-- the record player under that wall: js/turntable.js draws it, scrolling flies there -->
         <section class="skills" id="skills" aria-labelledby="skills-title">
-          <canvas class="sk-view" aria-hidden="true"></canvas>
+          <canvas class="sk-wall" aria-hidden="true"></canvas><canvas class="sk-view" aria-hidden="true"></canvas>
           <header><h2 id="skills-title">Skills</h2><p>Pick a track to play it.</p></header>
           <ol class="sk-tracks">${S.skillSets.map((c) => `<li><button data-skill="${c.id}">${c.name}</button></li>`).join("")}</ol>
           <div class="sk-card glass" data-glass="deep" role="region" aria-labelledby="sk-name" inert></div>
         </section>
       </div></div>
-      <div class="ways"><button class="way glass" data-glass="soft" data-way="home">${I.arrow}Back to home</button><button class="way glass" data-glass="soft" data-way="on"><span data-to="favorites">Scroll for highlights</span><span data-to="room">Scroll for projects and experience</span><span data-to="skills">Scroll for skills</span>${I.arrow}</button></div>
+      <div class="ways"><button class="way glass" data-glass="soft" data-way="home">${I.arrow}Back to home</button><button class="way glass" data-glass="soft" data-way="on"><span data-to="favorites">Highlights</span><span data-to="room">Projects and experience</span><span data-to="skills">Skills</span>${I.arrow}</button></div>
     </div>`;
 
   /* ---------- Hobbies and travel ---------- */

@@ -265,6 +265,7 @@ h1 { font-size: clamp(46px, 7.1vw, 104px); line-height: .95; }
 /* ---------- The record player, up close: skills ---------- */
 /* the drawing (js/turntable.js) lies over the wall and shares its lower edge */
 .skills { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: max(100lvh, 340px); overflow: clip; pointer-events: none; }
+.sk-wall { position: absolute; inset: 0; width: 100%; height: 100%; } /* the wall behind the player, with the liquid on it. js/turntable.js lays the shade of the cabinet over it */
 .sk-view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-tap-highlight-color: transparent; }
 .there :is(.sk-view, .sk-card) { pointer-events: auto; }
 .skills header { position: absolute; left: var(--pad); top: clamp(60px, 10svh, 92px); }
@@ -292,7 +293,7 @@ h1 { font-size: clamp(46px, 7.1vw, 104px); line-height: .95; }
 .sk-card .player { position: relative; flex: none; justify-content: center; gap: 8px; margin: 2px 16px 0 0; padding: 0; } .sk-card .player button { width: 44px; height: 44px; }
 .sk-card .shut { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; }
 /* without 3D the tracks are a plain list */
-.flat .skills { position: relative; pointer-events: auto; } .flat .skills > header { opacity: 1; translate: none; } .flat .sk-view { display: none; }
+.flat .skills { position: relative; pointer-events: auto; } .flat .skills > header { opacity: 1; translate: none; } .flat :is(.sk-view, .sk-wall) { display: none; }
 .flat .sk-tracks { position: absolute; left: var(--pad); top: 40%; display: grid; gap: 10px; } .flat .sk-tracks button { position: static; height: 46px; padding: 0 20px; font-size: 17px; color: var(--on-green); background: var(--green); } .flat .sk-card { pointer-events: auto; }
 
 /* ---------- About ---------- */

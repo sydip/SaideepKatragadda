@@ -224,7 +224,7 @@
 
   void main() {
     vec3 V = normalize(eye - P), n = normalize(N); if (!gl_FrontFacing) n = -n;
-    vec3 a = col; float rough = look.x, metal = look.y, open = 1., key = 1., alpha = 1., spec = 1.;
+    vec3 a = col; float rough = look.x, metal = look.y, open = 1., key = 1., spec = 1.;
 
     vec3 room = P + vec3(0., ${ROOM.y}, ${ROOM.z}); // the same place, measured from the floor and the wall
     if (kind == 0) { // under the cabinet it is dark, and a little around it; towards the wall too
@@ -233,8 +233,8 @@
       open *= 1. - .35 * beside(room.z, .12);
       for (int i = 0; i < 4; i++) { vec2 q = vec2(i < 2 ? -.6 : .6, i == 0 || i == 2 ? .176 : -.176); open *= 1. - .5 * beside(slab(P.xz - q, vec2(.018, .008), .001), .014); }
     }
-    if (kind == 1) alpha = shown; // the page draws this wall, with the records on it, until the camera looks down on the player
     if (kind == 1 || kind == 2) open -= .42 * exp(-length(vec2(max(abs(P.x) - .86, 0.), max(max(-.30 - P.y, P.y), 0.))) * 9.);
+    if (kind == 1) { o = vec4(0., 0., 0., shown * (1. - pow(sat(open), 1. / 2.4))); return; } // the page draws the wall itself, with the liquid on it; here is only its shade
     if (kind == 3) { // the frame: its grain runs along the board, round the corners
       vec2 c = vec2(abs(P.x) - .815, abs(P.y + .15) - .105); float s = c.x <= 0. ? abs(P.x) : c.y <= 0. ? .815 + .0707 + .105 - abs(P.y + .15) : .815 + .045 * atan(c.x, c.y);
       s *= P.x < 0. ? -1. : 1.; if (P.y < -.15 && c.x < 0.) s += 4.;
@@ -315,7 +315,7 @@
     }
     vec3 c = clamp(o.rgb, 0., 1.); c = mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
     c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.; // a little grain, against banding
-    o = vec4(clamp(c, 0., 1.) * alpha, alpha);
+    o = vec4(clamp(c, 0., 1.), 1.);
   }`;
 
   /* ---------- What is printed: names round the tracks, the label, the marks on the body ---------- */
@@ -431,6 +431,9 @@
       return `matrix3d(${q(a[0])},${q(a[1])},0,${q(a[2])},${q(b[0])},${q(b[1])},0,${q(b[2])},0,0,1,0,${q(c[0])},${q(c[1])},0,1)`;
     }
 
+    /** how much of the plain wall is there: the one with the records gives way to it once the camera looks down on the player */
+    shown() { return this.still ? this.p : soft(clamp((this.p - 0.72) / 0.18)); }
+
     /** one step of everything that moves by itself. Says whether anything still does */
     step(dt) {
       const { wants, still } = this, to = (k, goal, speed) => { const v = this[k]; this[k] = still || abs(goal - v) < 4e-4 ? goal : v + (goal - v) * (1 - exp(-dt * speed)); return this[k] !== v; };
@@ -461,7 +464,7 @@
       gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(this.prog);
       gl.uniformMatrix4fv(A.view, false, view); gl.uniform3fv(A.eye, C); gl.uniform1f(A.night, this.night); gl.uniform1f(A.turn, -this.spin); gl.uniform1f(A.ink, this.ink); gl.uniform1f(A.count, this.names.length); gl.uniform1f(A.solo, this.solo);
       gl.uniform1fv(A.glow, Float32Array.from({ length: 8 }, (_, i) => soft(this.glow[i] || 0)));
-      gl.uniform1f(A.shown, this.still ? this.p : soft(clamp((this.p - 0.72) / 0.18))); gl.uniform4fv(A.rows, this.rows); gl.uniform1f(A.lit, Lamps.eased(this.lit));
+      gl.uniform1f(A.shown, this.shown()); gl.uniform4fv(A.rows, this.rows); gl.uniform1f(A.lit, Lamps.eased(this.lit));
       gl.uniform4fv(A.bar, [[...moved([0.03, ARM.y, 0]), 0.0046], [...moved([0.132, ARM.y - 0.0012, -0.0136]), 0.0046], [...moved([0.2085, ARM.y - 0.0098, -0.0163]), 0.0085], [...moved([0.258, 0.1555, 0.0018]), 0]].flat());
       for (const run of this.runs) {
         const [day, dark, rough, metal] = PAINT[run.mat], a1 = linear(day), b1 = linear(dark);

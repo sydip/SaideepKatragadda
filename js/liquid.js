@@ -1,7 +1,7 @@
 /* ==========================================================================
    LIQUID — a faint green liquid that moves slowly behind the pages, and on
-   the wall behind the records, where it is a canvas of its own. The skills
-   have a plain background. What is not on the screen rests.
+   the wall behind the records, where it is a canvas of its own. The wall
+   behind the record player shows a copy of the first. What is not on the screen rests.
    ========================================================================== */
 (function () {
   const EVERY = 32, SHARP = 1 / 3; // milliseconds from one drawing to the next; its pixels for each one of the window (it is all soft shapes)
