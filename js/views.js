@@ -1,351 +1,248 @@
 /* ==========================================================================
-   VIEWS — each returns an HTML string for one routed page.
+   VIEWS — HTML for the two pages (home and about) and for whatever pops up.
+   Home is one walk: the photo, four favorite records, the wall the records
+   hang on, and the record player under it, whose record holds the skills.
    ========================================================================== */
 (function () {
-  const S = window.SITE;
-  const fmt = (n) => n.toLocaleString("en-US");
-  const byId = (list, id) => list.find((x) => x.id === id);
-
-  /* ---------- Icons ---------- */
+  const S = window.SITE, C = window.Covers, M = window.MAP;
+  const P = S.profile;
+  const icon = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const I = {
-    mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>',
-    phone: '<svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.8l1.4 4.2-2 1.4a12 12 0 0 0 6.1 6.1l1.4-2 4.2 1.4v2.8a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>',
-    linkedin: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 13c0-1.7 1-2.6 2.3-2.6s2.2.9 2.2 2.6V16"/></svg>',
-    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-    github: '<svg viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>',
-    pin: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
-    arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    back: '<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
-    copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
-    cap: '<svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg>',
-    book: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
-    users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>',
-    chip: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
-    home: '<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
-    layers: '<svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
-    nodes: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5 10.8 16M16 7.5 13.2 16M8.5 6h7"/></svg>',
-    briefcase: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>',
+    close: icon('<path d="M6 6l12 12M18 6 6 18"/>'),
+    prev: icon('<path class="f" d="M18 6v12L9 12zM6 6h2v12H6z"/>'),
+    next: icon('<path class="f" d="M6 6v12l9-6zM16 6h2v12h-2z"/>'),
+    pause: icon('<path class="f p-pause" d="M7 6h3.4v12H7zM13.6 6H17v12h-3.4z"/><path class="f p-play" d="M8 5.5v13l10-6.5z"/>'),
+    arrow: icon('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    down: '<svg class="ic" viewBox="0 0 16 26" aria-hidden="true"><path d="M8 2v21M2.5 17.5 8 23l5.5-5.5"/></svg>',
+  };
+  const LISTS = { skills: S.skillSets, projects: S.projects, experience: S.experience, travel: S.travel };
+  const SIDES = [["experience", "Experience"], ["projects", "Projects"]]; // the two halves of the wall
+  const STACK = ["ml", "languages", "frontend", "data", "tools", "backend"]; // the order of a record's tech stack
+  const usedIn = (id) => new Set(S.skills.filter((k) => k.links.includes(id)).map((k) => k.name));
+  const statText = (s) => (s.text != null ? s.text : s.value.toLocaleString("en-US") + (s.suffix || ""));
+  const find = (kind, id) => LISTS[kind] && LISTS[kind].find((x) => x.id === id);
+  const ext = (href) => (/^http/.test(href) ? ' target="_blank" rel="noopener"' : "");
+  
+  /** what the caption under a record says, and what else there is to know it by */
+  const words = (kind, it) => (kind === "projects" ? [it.name, it.kicker] : [it.role, it.org]);
+
+  /** an opened record: on a player like the favorites', wearing its cover */
+  const deck = (it) => `<i class="tt-body"></i><div class="deck-disc">${C.picture(it)}</div><i class="tt-arm"></i>`;
+  /** a record on the wall, held by two clips: its sleeve, the record in it, and its name under it */
+  const hung = (kind, it) => { const [name, more] = words(kind, it); return `<li><button class="rec" data-open="${kind}/${it.id}" aria-label="${name}, ${more}${it.upcoming ? ", upcoming" : ""}"><span class="rec-disc">${C.vinyl()}</span><span class="rec-sleeve">${C.album(it)}</span><span class="rec-clips"><i></i><i></i></span><b>${name}</b></button></li>`; };
+
+  const noteOf = (name) => (S.skills.find((x) => x.name === name) || {}).note;
+  /** one of the highlights: a record player seen from above with the record on it, and what it is */
+  const favorite = ({ open, note }, i) => {
+    const [kind, id] = open.split("/"), it = find(kind, id), name = C.title(it);
+    return `<li class="rise" style="--i:${i}"><button class="fav" data-open="${open}" aria-label="${name}, ${note}"><span class="fav-deck"><span class="fav-disc">${C.picture(it)}</span><i class="fav-arm"></i></span><b>${name}</b><small>${note.replace(/\S+-\S+/g, "<i>$&</i>")}</small></button></li>`;
   };
 
-  /* ---------- Small helpers ---------- */
-  // Letters animate individually; words stay unbroken (wrap only between words)
-  const splitWord = (text, offset = 0) => {
-    let i = offset;
-    return text
-      .split(" ")
-      .map((w) => `<span class="word">${[...w].map((ch) => `<span class="ch" style="--i:${i++}">${ch}</span>`).join("")}</span>`)
-      .join(" ");
+  /** the music bubble: which record it is, and back, pause and on through all roles and projects */
+  const bar = () => `<span class="pl-art"></span><span class="pl-text"><b></b><small></small></span>
+    <button data-step="-1" aria-label="Previous record">${I.prev}</button><button data-step="0" aria-label="Pause" class="pl-toggle">${I.pause}</button><button data-step="1" aria-label="Next record">${I.next}</button>`;
+
+  /** where else they are, as round buttons with the logos of those places, beside the light switch */
+  const reach = () => `<nav class="reach" aria-label="Contact">${[
+    ["LinkedIn", `href="${P.linkedin}"${ext(P.linkedin)}`, "0 0 24 24", '<path fill="#fff" d="M2.4 2.4h19.2v19.2H2.4z"/><path fill="#0a66c2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>'],
+    ["GitHub", `href="${P.github}"${ext(P.github)}`, "0 0 16 16", '<path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>'],
+    ["Resume", `href="${P.resume}" data-resume`, "0 0 24 24", '<path fill="var(--green)" d="M5.6 0h8.6L21 6.8v14.8a2.4 2.4 0 0 1-2.4 2.4h-13a2.4 2.4 0 0 1-2.4-2.4V2.4A2.4 2.4 0 0 1 5.6 0z"/><path fill="#0f7a37" d="M14.2 0 21 6.8h-5a1.8 1.8 0 0 1-1.8-1.8z"/><path fill="#fff" d="M9.3 6.2a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM5.8 14.3c0-1.9 1.5-3 3.5-3s3.5 1.1 3.5 3zM6.6 16.7h11v1.5h-11zM6.6 19.5h8v1.5h-8z"/>'],
+    ["Gmail", `href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=${P.email}" target="_blank" rel="noopener"`, "52 42 88 66", '<path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.690 6 6 6"/><path fill="#34a853" d="M120 108h14c3.320 0 6-2.690 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.420-8.470-11.650-14.4-7.200"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.940-4.450-14.4-.220-14.4 7.200"/>'],
+  ].map(([name, to, box, art], i) => `<a class="glass" data-glass="soft" style="--i:${i}" ${to} aria-label="${name}" data-tip="${name}"><svg viewBox="${box}" aria-hidden="true">${art}</svg></a>`).join("")}</nav>`;
+
+  /* ---------- Pieces of the pages ---------- */
+  const photo = `<img src="${P.photo}" width="820" height="820" alt="${P.name} beside a fountain at night">`;
+  /** green curves round the photo: three rings of two, shorter and thinner outwards, like sound coming off it. Each ring turns by itself, the other way than the one next to it. The photo's radius is 80 */
+  const curves = (() => {
+    const at = (r, a) => `${(100 + r * Math.cos((a * Math.PI) / 180)).toFixed(2)} ${(100 + r * Math.sin((a * Math.PI) / 180)).toFixed(2)}`;
+    const arc = (r, wide, mid, long, i) => `<path pathLength="1" style="--i:${i}" stroke-width="${wide}" d="M${at(r, mid - long / 2)}A${r} ${r} 0 ${long > 180 ? 1 : 0} 1 ${at(r, mid + long / 2)}"/>`;
+    const ring = ([r, w, a, b, turn, back], i) => `<svg viewBox="0 0 200 200" style="--turn:${turn}s;--way:${back ? "reverse" : "normal"}">${i ? "" : '<circle cx="100" cy="100" r="82.6"/>'}${arc(r, w, -48, a, i)}${arc(r, w, 132, b, i + 1)}</svg>`;
+    return `<div class="curves" aria-hidden="true">${[[87.4, 4, 172, 104, 34, false], [93, 3.1, 126, 72, 24, true], [97.8, 2.3, 88, 46, 17, false]].map(ring).join("")}</div>`;
+  })();
+  const side = ([kind, name]) => `<section class="side" data-side="${kind}" aria-labelledby="side-${kind}"><h3 id="side-${kind}">${name}</h3><ul>${LISTS[kind].map((it) => hung(kind, it)).join("")}</ul></section>`;
+  const focusRow = (f, i) => {
+    const [kind, id] = f.open.split("/"), it = find(kind, id);
+    return `<li class="mz late"><button class="row" data-open="${f.open}">
+      <span class="row-n">${String(i + 1).padStart(2, "0")}</span>
+      <span class="row-t">${f.title}</span>
+      <span class="row-d">${f.text}</span>
+      <span class="row-f"><b>${f.figure}</b>${f.label}</span></button></li>`;
   };
+  const block = (h, body) => `<section class="part"><i class="seam"></i><div class="wrap"><div class="block mz"><h2>${h}</h2><div>${body}</div></div></div></section>`;
 
-  const pageHead = (num, eyebrow, title, lede) => `
-    <header class="page-head">
-      <p class="eyebrow reveal"><span class="eyebrow-num">${num}</span>${eyebrow}</p>
-      <h2 class="page-title reveal" style="--d:1">${title}</h2>
-      ${lede ? `<p class="lede reveal" style="--d:2">${lede}</p>` : ""}
-    </header>`;
+  const home = () => `
+    <div id="pg-home">
+      <a class="skip" href="#favorites">Skip to highlights</a><a class="skip" href="#projects">Skip to projects and experience</a><a class="skip" href="#skills">Skip to skills</a>
+      <section class="hero wrap" id="home">
+        <div class="hero-copy">
+          <h1 aria-label="${P.name}"><span class="line"><span>${P.first}</span></span><span class="line"><span>${P.last}</span></span></h1>
+          <dl class="facts">
+            <div><dt>Building as a</dt><dd class="roles" data-longest="${P.buildingAs.reduce((a, b) => (b.length > a.length ? b : a))}"><span class="role" role="img" aria-label="${P.buildingAs.join(", ")}"><span class="role-now" aria-hidden="true"></span><span class="role-eq" aria-hidden="true"></span></span></dd></div>
+            <div><dt>Studying</dt><dd>Computer Science, Texas A&amp;M</dd></div>
+            <div><dt>${P.location}</dt><dd class="time"></dd></div>
+          </dl>
+          <p class="links">
+            <a href="${P.resume}" data-resume>Resume</a>
+            <a href="${P.linkedin}"${ext(P.linkedin)}>LinkedIn</a>
+            <a href="${P.github}"${ext(P.github)}>GitHub</a>
+            <a href="mailto:${P.email}">Email</a>
+          </p>
+        </div>
+        <figure class="me"><div class="me-ring"><a class="me-print" href="#/about" tabindex="-1" aria-hidden="true">${photo}</a>${curves}</div><figcaption><a class="me-link glass go" data-glass="soft" href="#/about">About me${I.arrow}</a></figcaption></figure>
+      </section>
 
-  const footer = () => `
-    <footer class="site-footer reveal">
-      <div class="footer-trace" aria-hidden="true"><i></i></div>
-      <p>© ${new Date().getFullYear()} ${S.profile.name}</p>
-    </footer>`;
+      <section class="hold" id="favorites" aria-labelledby="favs-title"><i class="seam"></i><div class="favs">
+        <h2 class="rise" id="favs-title">Highlights</h2>
+        <ul>${S.favorites.map(favorite).join("")}</ul>
+      </div></section>
 
-  const chips = (arr, cls = "chip") => arr.map((t) => `<span class="${cls}">${t}</span>`).join("");
+      <div class="walk" id="walk"><i class="seam"></i><div class="set">
+        <section class="room" id="records" aria-label="Projects and experience">
+          <canvas class="wall-light" aria-hidden="true"></canvas><canvas class="wall-liquid" aria-hidden="true"></canvas>
+          <div class="hung">${SIDES.map(side).join("")}</div>
+          <canvas class="plate" aria-hidden="true"></canvas>
+          <button class="to-skills" aria-label="Skills: go down to the record player"><span aria-hidden="true">Skills${I.down}</span></button>
+        </section>
 
-  const skillsFor = (id) => S.skills.filter((s) => s.links.includes(id));
+        <!-- the record player under that wall: js/turntable.js draws it, scrolling flies there -->
+        <section class="skills" id="skills" aria-labelledby="skills-title">
+          <canvas class="sk-view" aria-hidden="true"></canvas>
+          <header><h2 id="skills-title">Skills</h2><p>Pick a track to play it.</p></header>
+          <ol class="sk-tracks">${S.skillSets.map((c) => `<li><button data-skill="${c.id}">${c.name}</button></li>`).join("")}</ol>
+          <div class="sk-card glass" data-glass="deep" role="region" aria-labelledby="sk-name" inert></div>
+        </section>
+      </div></div>
+      <div class="ways"><button class="way glass" data-glass="soft" data-way="home">${I.arrow}Back to home</button><button class="way glass" data-glass="soft" data-way="on"><span data-to="favorites">Scroll for highlights</span><span data-to="room">Scroll for projects and experience</span><span data-to="skills">Scroll for skills</span>${I.arrow}</button></div>
+    </div>`;
 
-  const statTile = (s, i) => {
-    const inner = s.text != null
-      ? `<span class="stat-num">${s.text}</span>`
-      : `<span class="stat-num" data-count="${s.value}" data-suffix="${s.suffix || ""}">0${s.suffix || ""}</span>`;
-    return `<div class="stat reveal" style="--d:${i}">${inner}<span class="stat-label">${s.label}</span></div>`;
-  };
+  /* ---------- Hobbies and travel ---------- */
+  /** a picture in its frame, or what stands in for it until there is one */
+  const frame = (src, alt, blank = "") => (src ? `<img src="${src}" alt="${alt}" loading="lazy" draggable="false">` : blank);
+  const hobbies = () => `<ul class="prints wrap">${S.hobbies.map((h) => `
+    <li class="print" style="--r:${h.shape}"><div class="pic mz${h.photo ? "" : " is-blank"}" data-as="record">${frame(h.photo, h.title, `<svg class="sketch" viewBox="0 0 200 200" aria-hidden="true">${SKETCHES[h.id]}</svg>`)}</div><h2 class="mz">${h.title}</h2></li>`).join("")}</ul>`;
 
-  const projectCard = (p, i) => `
-    <a class="proj-card reveal" href="#/projects/${p.id}" style="--d:${i}" data-tilt>
-      <div class="pc-body">
-        <p class="pc-kicker">${p.kicker}</p>
-        <h3 class="pc-name">${p.name}</h3>
-        <p class="pc-tag">${p.tagline}</p>
-        <span class="pc-cta" aria-hidden="true">${I.github}<span>GitHub</span></span>
+  /** the outline of a country, for a slide without a photo */
+  const outline = (id) => `<svg class="outline" viewBox="0 0 ${M.lands[id].size.join(" ")}" aria-hidden="true"><path d="${M.lands[id].near}"/></svg>`;
+
+  /** what the label over a dot says: "Detroit, MI", "Doha, QAT"; the home town is only its name */
+  const label = (c, [name, , , state, mark]) => (mark === "home" ? name : `${name}, ${state || c.short}`);
+  /** the cities of some countries as dots over a map, those with a mark sparkle; `put` says where on it a latitude and longitude fall. js/app.js keeps them apart */
+  const dots = (countries, put, [w, h]) => countries.flatMap((c) => c.cities.map((city) => {
+    const [, lat, lon, , mark] = city, [x, y] = put(c.id, lat, lon), X = ((x / w) * 100).toFixed(3), Y = ((y / h) * 100).toFixed(3);
+    return `class="city${mark ? " shines" : ""}" data-tip="${label(c, city)}" data-x="${X}" data-y="${Y}" style="--x:${X};--y:${Y}`;
+  })).map((s, i) => `<i ${s};--i:${i}"></i>`).join("");
+  /** where a photo was taken: "City, State, Country", or as much of it as is known */
+  const where = (x, c) => [x.city, x.state, c.name].filter(Boolean).join(", ");
+  const caption = (x, c) => `<p class="cap">${where(x, c)}</p>`;
+  const travel = () => `
+    <section class="atlas" aria-label="Globe with the cities I’ve been to">
+      <div class="at-globe mz" data-as="waves"><canvas aria-hidden="true"></canvas><i class="at-spot" aria-hidden="true"></i></div>
+      <ul class="at-list wrap mz" aria-label="Countries I’ve been to">${S.travel.map((c) => `<li><button class="cap" data-land="${c.id}">${c.name}</button></li>`).join("")}</ul>
+    </section>
+    <section class="reel" aria-roledescription="carousel" aria-labelledby="reel-title"><i class="seam"></i>
+      <div class="wrap"><h2 class="mz" id="reel-title">Highlights</h2></div>
+      <div class="rl-track mz" data-as="beam"><ul class="rl-belt">${S.highlights.map((h) => { const c = find("travel", h.country); return `
+        <li class="slide"><button class="pic${h.photo ? "" : " is-blank"}" data-land="${c.id}" aria-label="${where(h, c)}. Open ${c.name}">${frame(h.photo, "", outline(c.id))}</button>${caption(h, c)}</li>`; }).join("")}</ul></div>
+      <div class="player glass" data-glass="soft" role="group" aria-label="Gallery">
+        <button data-slide="-1" aria-label="Back">${I.prev}</button>
+        <button data-slide="0" class="pl-toggle">${I.pause}</button>
+        <button data-slide="1" aria-label="Forward">${I.next}</button>
       </div>
-      <span class="pc-glare" aria-hidden="true"></span>
-    </a>`;
-
-  /* ======================================================================
-     PAGES
-     ====================================================================== */
-  const Views = {};
-
-  /**
-   * The home tab: name, typed role and links on the left; the wireframe head
-   * (drawn by head.js on the scene canvas over .head-anchor) on the right.
-   */
-  Views.home = () => {
-    const P = S.profile;
-    return `
-    <section class="page page-home" id="sec-home" data-sec="home">
-          <div class="hero">
-            <div class="hero-copy">
-              <p class="eyebrow reveal"><span class="pulse-dot"></span>Computer Science · Texas A&amp;M University</p>
-              <h1 class="hero-name" aria-label="${P.name}">
-                <span class="hn-line">${splitWord(P.first)}</span>
-                <span class="hn-line accent">${splitWord(P.last, P.first.length)}</span>
-              </h1>
-              <p class="hero-role reveal" style="--d:3">
-                <span class="role-pre">Building as a </span><span class="typer" data-words='${JSON.stringify(P.buildingAs)}'></span><span class="caret" aria-hidden="true"></span>
-              </p>
-              <nav class="hero-links reveal" style="--d:4" aria-label="Resume and profiles">
-                <a href="${P.resume}" target="_blank" rel="noopener">Resume</a>
-                <a href="${P.linkedin}" target="_blank" rel="noopener">LinkedIn</a>
-                <a href="${P.github}" target="_blank" rel="noopener">GitHub</a>
-                <a href="mailto:${P.email}">Email</a>
-              </nav>
-            </div>
-            <div class="hero-visual reveal" style="--d:2" aria-hidden="true">
-              <div class="orb-wrap">
-                <div class="head-anchor"></div>
-              </div>
-            </div>
-          </div>
     </section>`;
-  };
 
-  /** One tab, on its own (every tab but home ends with the footer) */
-  Views.tab = (tab) =>
-    tab === "home" ? Views.home() : (Views[tab] || Views.notFound)() + `<div class="page page-end">${footer()}</div>`;
+  /** a country off the map, as large as the screen allows, with the cities; under it the photos from there */
+  function land(c) {
+    const { near, size } = M.lands[c.id], [w, h] = size, own = [...S.highlights.filter((x) => x.photo && x.country === c.id), ...(c.photos || [])], none = !own.length;
+    return `
+      <div class="land-top">
+        <div class="land-words"><h2 id="stage-title" tabindex="-1">${c.name}</h2>
+          <ul class="land-cities">${c.cities.map((city, i) => `<li data-city="${i}">${city[3] ? label(c, city) : city[0]}</li>`).join("")}</ul>
+          <button class="land-go glass go" data-glass="soft" data-spot>See the photos${I.arrow}</button></div>
+        <div class="land-piece" style="--ar:${(w / h).toFixed(4)}"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${near}"/></svg>
+          <div class="cities" aria-hidden="true">${dots([c], M.near, size)}</div></div>
+      </div>
+      <section class="land-shots wrap"><h3>Photos</h3>${none ? `<p class="dim">Coming soon.</p>` : ""}
+        <ul class="shots">${(none ? [{ r: 1.5 }, { r: 0.75 }, { r: 1.5 }] : own).map((x, i) => `<li style="--r:${x.r || 1.5}"><div class="pic${x.photo ? "" : " is-blank"}">${frame(x.photo, `${where(x, c)}, photo ${i + 1}`)}</div>${caption(x, c)}</li>`).join("")}</ul></section>`;
+  }
 
-  Views.about = () => {
+  const about = () => {
     const E = S.education;
+    const TABS = {
+      background: ["Background", `
+        <section class="ab-top wrap">
+          <p class="statement mz">${P.about}</p>
+          <figure class="me"><div class="me-ring"><div class="me-print mz" data-as="record">${photo}</div>${curves}</div></figure>
+        </section>
+        <section class="part"><i class="seam"></i><div class="wrap">
+          <h2 class="sub mz late">Focused on</h2>
+          <ul class="rows">${S.focus.map(focusRow).join("")}</ul></div></section>
+        ${block("Education", `<p class="big">${E.school}</p><p>${E.degree}</p><p class="dim">${E.location}. ${E.dates}.</p>`)}
+        ${block("Coursework", `<ul class="courses">${E.coursework.map((c) => `<li><span>${c.code}</span>${c.name}</li>`).join("")}</ul>`)}
+        ${block("Organizations", `<ul class="courses">${E.organizations.map((o) => `<li>${o}</li>`).join("")}</ul>`)}
+        <div class="part"><i class="seam"></i></div>`],
+      hobbies: ["Hobbies", hobbies()],
+      travel: ["Travel", travel()],
+    };
     return `
-    <section class="page section" id="sec-about" data-sec="about">
-      ${pageHead("01", "About", "About Me", "")}
-      <p class="about-intro reveal">${S.profile.about}</p>
-      <div class="about-grid">
-        <article class="card edu-card reveal">
-          <div class="edu-icon">${I.cap}</div>
-          <p class="card-kicker">${E.dates}</p>
-          <h3>${E.school}</h3>
-          <p class="edu-degree">${E.degree}</p>
-          <p class="muted inline-icon">${I.pin}${E.location}</p>
-        </article>
-
-        <article class="card reveal" style="--d:1">
-          <div class="card-head">${I.users}<h3>Organizations</h3></div>
-          <ul class="org-list">
-            ${E.organizations.map((o) => `<li><span class="node-dot"></span>${o}</li>`).join("")}
-          </ul>
-        </article>
-
-        <article class="card coursework-card reveal" style="--d:2">
-          <div class="card-head">${I.book}<h3>Relevant coursework</h3></div>
-          <div class="course-grid">
-            ${E.coursework.map((c, i) => `<div class="course" style="--d:${i}">${c.code ? `<span class="course-code">${c.code}</span>` : ""}<span>${c.name}</span></div>`).join("")}
-          </div>
-        </article>
-
-        <article class="card focus-card reveal" style="--d:3">
-          <div class="card-head">${I.chip}<h3>What I'm focused on</h3></div>
-          <ul class="focus-list">
-            <li><b>Forecasting</b> — leading a 6-person team predicting airline market demand for American Airlines.</li>
-            <li><b>Simulation research</b> — agent-based models of exoskeleton adoption in construction.</li>
-            <li><b>Sports analytics</b> — end-to-end ML platforms for the NBA, NFL, and Formula 1.</li>
-            <li><b>Interpretable ML</b> — Grad-CAM explainability for medical imaging.</li>
-          </ul>
-        </article>
-      </div>
-      
-    </section>`;
-  };
-
-  Views.experience = () => {
-    // current roles first, otherwise in the order they're listed (newest first)
-    const roles = S.experience.filter((e) => e.current).concat(S.experience.filter((e) => !e.current));
-    return `
-    <section class="page section" id="sec-experience" data-sec="experience">
-      ${pageHead("02", "Experience", "Where I've Worked", "")}
-      <div class="exp-grid">
-        ${roles
-          .map(
-            (e, i) => `
-          <article class="exp" id="exp-${e.id}">
-            <div class="card exp-card reveal${e.current ? " is-current" : ""}" style="--d:${i % 2}">
-              <div class="exp-top">
-                ${e.current
-                  ? '<span class="live-badge sm"><span class="pulse-dot"></span>Current role</span>'
-                  : '<span class="past-badge">Past role</span>'}
-                <span class="exp-loc">${I.pin}${e.location}</span>
-              </div>
-              <p class="card-kicker exp-dates">${e.dates}</p>
-              <h3>${e.role}</h3>
-              <p class="exp-org">${I.briefcase}${e.org}</p>
-              <ul class="bullets">${e.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
-            </div>
-          </article>`
-          )
-          .join("")}
-      </div>
-      
-    </section>`;
-  };
-
-  Views.projects = () => `
-    <section class="page section" id="sec-projects" data-sec="projects">
-      ${pageHead("03", "Projects", "Things I've built", "")}
-      <div class="proj-grid">${S.projects.map(projectCard).join("")}</div>
-      
-    </section>`;
-
-  Views.project = (id) => {
-    const p = byId(S.projects, id);
-    if (!p) return Views.notFound();
-    const idx = S.projects.indexOf(p);
-    const prev = S.projects[(idx - 1 + S.projects.length) % S.projects.length];
-    const next = S.projects[(idx + 1) % S.projects.length];
-    const linked = skillsFor(p.id);
-    return `
-    <section class="page project-page">
-      <a class="back-link reveal" href="#/projects">${I.back}<span>All projects</span></a>
-
-      <header class="pp-hero">
-        <div class="pp-copy">
-          <p class="pp-kicker reveal">${p.kicker}</p>
-          <h1 class="pp-title">${splitWord(p.name)}</h1>
-          <p class="pp-tag reveal" style="--d:2">${p.tagline}</p>
-          <div class="chips reveal" style="--d:3">${chips(p.stack)}</div>
-        </div>
+    <div id="pg-about" hidden>
+      <a class="back glass" data-glass="soft" href="#/">${I.arrow}Home</a>
+      <header class="ab-head wrap">
+        <h1 class="mz" id="about-title" tabindex="-1">About me</h1>
+        <div class="tabs glass" data-glass="soft" role="tablist" aria-labelledby="about-title"><i aria-hidden="true"></i>${Object.entries(TABS).map(([id, [name]]) => `<button class="tab" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="panel-${id}">${name}</button>`).join("")}</div>
       </header>
+      ${Object.entries(TABS).map(([id, [, body]]) => `<div class="panel" role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}" hidden>${body}</div>`).join("")}
+      <footer class="wrap"><div class="foot mz"><span>© ${new Date().getFullYear()} ${P.name}</span><a href="#/">Back to home</a></div></footer>
+    </div>`;
+  };
 
-      <div class="pp-stats">${p.stats.map(statTile).join("")}</div>
+  window.Views = {
+    find, deck, bar, reach, land, label, lists: LISTS, icons: I,
+    page: () => home() + about(),
 
-      <div class="pp-body">
-        <article class="card pp-built reveal">
-          <h3>What I built</h3>
-          <ul class="bullets">${p.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
-        </article>
-        <aside class="card pp-skills reveal" style="--d:1">
-          <h3>Skills in this project</h3>
-          <div class="chips">${
-            linked.length
-              ? chips(linked.map((s) => s.name))
-              : '<p class="muted">Detailed skills coming soon.</p>'
-          }</div>
-        </aside>
+    /** the skills on track i of the record */
+    track: (c, i, n) => `
+      <header>
+        <p class="sk-now"><i class="eq" aria-hidden="true"><u></u><u></u><u></u></i>Track ${i + 1} of ${n}</p>
+        <h2 id="sk-name" tabindex="-1">${c.name}</h2>
+        <p class="sk-line">${c.blurb}</p>
+      </header>
+      <ol class="sk-list">${c.skills.map((name, k) => `<li style="--i:${k}"><span>${name}${noteOf(name) ? `<small>${noteOf(name)}</small>` : ""}</span></li>`).join("")}</ol>
+      <div class="player" role="group" aria-label="Tracks">
+        <button data-track="-1" aria-label="Previous track: ${LISTS.skills[(i + n - 1) % n].name}">${I.prev}</button>
+        <button data-hold class="pl-toggle" aria-label="Pause">${I.pause}</button>
+        <button data-track="1" aria-label="Next track: ${LISTS.skills[(i + 1) % n].name}">${I.next}</button>
       </div>
+      <button class="shut" data-lift aria-label="Close">${I.close}</button>`,
 
-      <nav class="pp-nav">
-        <a class="pp-nav-link reveal" href="#/projects/${prev.id}">${I.back}<span><small>Previous</small>${prev.name}</span></a>
-        <a class="pp-nav-link next reveal" href="#/projects/${next.id}"><span><small>Next</small>${next.name}</span>${I.arrow}</a>
-      </nav>
-      ${footer()}
-    </section>`;
+    /** the glass panel beside an opened record */
+    liner(kind, it) {
+      if (it.upcoming) return `<h2 class="ln-next" id="stage-title" tabindex="-1">${it.upcoming}</h2>`;
+      const used = usedIn(it.id);
+      const stack = STACK.map((id) => find("skills", id)).map((c) => ({ name: c.name, skills: c.skills.filter((k) => used.has(k)) })).filter((c) => c.skills.length);
+      const isP = kind === "projects";
+      return `
+        <h2 id="stage-title" tabindex="-1">${isP ? it.name : it.role}</h2>
+        <p class="ln-sub">${isP ? it.kicker : it.org}</p>
+        ${isP ? "" : `<p class="ln-meta">${it.dates}<br>${it.location}</p>`}
+        ${isP && it.github ? `<a class="ln-link" href="${it.github}" target="_blank" rel="noopener">View on GitHub</a>` : ""}
+        <ul class="ln-list">${it.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
+        ${it.stats ? `<dl class="ln-stats">${it.stats.map((s) => `<div><dd>${statText(s)}</dd><dt>${s.label}</dt></div>`).join("")}</dl>` : ""}
+        ${stack.length ? `<h3>${isP ? "Tech stack" : "Skills used"}</h3><dl class="ln-stack">${stack.map((c) => `<div><dt>${c.name}</dt><dd>${c.skills.join(", ")}</dd></div>`).join("")}</dl>` : ""}`;
+    },
+
+    /** the resume, as a page held in glass */
+    resume: () => `
+      <div class="folder glass" data-glass="deep">
+        <header>
+          <h2 id="stage-title" tabindex="-1">Resume</h2>
+          <button class="fo-btn" data-zoom aria-pressed="false">Zoom in</button>
+          <a class="fo-btn" href="${P.resume}" download>Download<span> PDF</span></a>
+          <button class="shut" aria-label="Close">${I.close}</button>
+        </header>
+        <div class="desk" tabindex="0" aria-label="Resume page"><div class="paper">
+          <img src="${P.resumePage}" width="1700" height="2200" alt="${P.name}’s one-page resume: education, technical skills, experience and projects">
+          ${P.resumeLinks.map(([href, x, w]) => `<a href="${href}"${ext(href)} aria-label="${href.replace(/^(mailto:|https:\/\/(www\.)?)/, "")}" style="left:${x}%;width:${w}%"></a>`).join("")}
+        </div></div>
+      </div>`,
   };
-
-  /** Skills: the brain diagram (drawn by skillbrain.js), one region per category */
-  Views.skills = () => `
-    <section class="page section" id="sec-skills" data-sec="skills">
-      ${pageHead("04", "Skills", "Skills", "")}
-      <div class="brain-stage reveal" style="--d:2">
-        <canvas aria-hidden="true"></canvas>
-        <div class="region-tags">
-          ${S.skillBrain.map((c) => `<button class="region-tag" data-region="${c.id}"><i aria-hidden="true"></i><span>${c.name}</span></button>`).join("")}
-        </div>
-      </div>
-    </section>`;
-
-  /** Pop-up for one region of the brain: its skills */
-  Views.skillPopup = (id) => {
-    const c = S.skillBrain.find((x) => x.id === id);
-    if (!c) return "";
-    return `
-      <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="pop-title">
-        <button class="pop-close" aria-label="Close">${I.close}</button>
-        <p class="pc-kicker">${c.region} · ${c.note}</p>
-        <h3 class="pop-title" id="pop-title">${c.name}</h3>
-        <div class="chips">${chips(c.skills)}</div>
-      </div>`;
-  };
-
-  Views.contact = () => {
-    const P = S.profile;
-    return `
-    <section class="page page-contact section" id="sec-contact" data-sec="contact">
-      ${pageHead("05", "Contact", "Let's connect", "Open to internships, research collaborations, and interesting data problems. The fastest way to reach me is email.")}
-      <div class="contact-grid">
-        <div class="contact-cards">
-          <div class="card contact-card reveal">
-            <span class="cc-icon">${I.mail}</span>
-            <span class="cc-text"><small>Email</small><a href="mailto:${P.email}">${P.email}</a></span>
-            <button class="icon-btn" data-copy="${P.email}" aria-label="Copy email">${I.copy}</button>
-          </div>
-          <div class="card contact-card reveal" style="--d:1">
-            <span class="cc-icon">${I.phone}</span>
-            <span class="cc-text"><small>Phone</small><a href="tel:+1${P.phone.replace(/\D/g, "")}">${P.phone}</a></span>
-            <button class="icon-btn" data-copy="${P.phone}" aria-label="Copy phone">${I.copy}</button>
-          </div>
-          <a class="card contact-card reveal" style="--d:2" href="${P.linkedin}" target="_blank" rel="noopener">
-            <span class="cc-icon">${I.linkedin}</span>
-            <span class="cc-text"><small>LinkedIn</small><span>${P.linkedinLabel}</span></span>
-            <span class="icon-btn">${I.arrow}</span>
-          </a>
-          <a class="card contact-card reveal" style="--d:3" href="${P.github}" target="_blank" rel="noopener">
-            <span class="cc-icon">${I.github}</span>
-            <span class="cc-text"><small>GitHub</small><span>${P.githubLabel}</span></span>
-            <span class="icon-btn">${I.arrow}</span>
-          </a>
-        </div>
-
-        <div class="signal-scene reveal" style="--d:2" aria-hidden="true">
-          <svg class="signal" viewBox="0 0 320 320">
-            <g class="sig-traces">
-              <path d="M184 160h46l18-18h56"/><path d="M184 172h34l14 14h72"/><path d="M184 148h30l14-14h20l16-16h40"/>
-              <path d="M136 160H90l-18 18H16"/><path d="M136 148h-34l-14-14H16"/><path d="M136 172h-30l-14 14H72l-16 16H16"/>
-              <path d="M160 136V92l-18-18V16"/><path d="M172 136v-30l14-14V16"/><path d="M148 184v40l-14 14v66"/><path d="M172 184v34l14 14v72"/>
-            </g>
-            <g class="sig-pads"><circle cx="304" cy="142" r="3"/><circle cx="304" cy="186" r="3"/><circle cx="304" cy="118" r="3"/><circle cx="16" cy="178" r="3"/><circle cx="16" cy="134" r="3"/><circle cx="16" cy="202" r="3"/><circle cx="142" cy="16" r="3"/><circle cx="186" cy="16" r="3"/><circle cx="134" cy="304" r="3"/><circle cx="186" cy="304" r="3"/></g>
-            <g class="sig-flow">
-              <path d="M184 160h46l18-18h56"/><path d="M136 172h-30l-14 14H72l-16 16H16"/><path d="M172 136v-30l14-14V16"/><path d="M148 184v40l-14 14v66"/>
-            </g>
-            <rect class="sig-chip" x="130" y="130" width="60" height="60" rx="8"/>
-            <path class="sig-mail" d="M146 150h28v20h-28zM146 151l14 10 14-10"/>
-          </svg>
-        </div>
-      </div>
-    </section>`;
-  };
-
-  Views.notFound = () => `
-    <section class="page">
-      ${pageHead("404", "Signal lost", "This page isn't on the circuit", "")}
-      <a class="btn primary" href="#/home"><span>Back home</span>${I.arrow}</a>
-    </section>`;
-
-  /** Pop-up for a project: its summary and a link to the GitHub repo */
-  /** Pop-up for a project: the full write-up (what I built, then its stats), its tech stack and the GitHub link */
-  Views.projectPopup = (id) => {
-    const p = byId(S.projects, id);
-    if (!p) return "";
-    const link = p.github
-      ? `<a class="pop-link" href="${p.github}" target="_blank" rel="noopener">View on GitHub</a>`
-      : `<span class="pop-link is-disabled">GitHub link coming soon</span>`;
-    // the stack: this project's skills, grouped the way the Skills tab's brain groups them
-    const used = new Set(skillsFor(p.id).map((k) => k.name));
-    const stack = S.skillBrain.map((c) => ({ name: c.name, skills: c.skills.filter((k) => used.has(k)) })).filter((c) => c.skills.length);
-    const stat = (s) => `<div class="pop-stat"><b>${s.text != null ? s.text : fmt(s.value) + (s.suffix || "")}</b><span>${s.label}</span></div>`;
-    return `
-      <div class="pop-card wide" role="dialog" aria-modal="true" aria-labelledby="pop-title">
-        <button class="pop-close" aria-label="Close">${I.close}</button>
-        <p class="pc-kicker">${p.kicker}</p>
-        <h3 class="pop-title" id="pop-title">${p.name}</h3>
-        <p class="pc-tag">${p.tagline}</p>
-        <h4 class="pop-sub">What I built</h4>
-        <ul class="bullets">${p.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
-        ${p.stats && p.stats.length ? `<div class="pop-stats">${p.stats.map(stat).join("")}</div>` : ""}
-        ${stack.length ? `<h4 class="pop-sub">Tech stack</h4>
-        <div class="pop-stack">${stack.map((c) => `<div class="stack-row"><span class="stack-cat">${c.name}</span><div class="chips small">${chips(c.skills)}</div></div>`).join("")}</div>` : ""}
-        ${link}
-      </div>`;
-  };
-
-  window.Views = Views;
 })();

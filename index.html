@@ -1,49 +1,51 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Saideep Katragadda</title>
+  <title>Home | Saideep Katragadda</title>
   <meta name="description" content="Saideep Katragadda — Computer Science at Texas A&M. Software engineering, machine learning, and analytics projects." />
+  <meta name="theme-color" content="#ffffff" />
+  <!-- Day or night is settled before anything is drawn: the visitor's last choice, or their system's -->
+  <script>
+    (function (r) {
+      var t; try { t = localStorage.getItem("theme"); } catch (e) {}
+      r.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })(document.documentElement);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&family=Righteous&display=swap" rel="stylesheet" />
   <!-- ?v=… : bump on every deploy so browsers fetch fresh files instead of mixing old cached ones with new -->
-  <link rel="stylesheet" href="css/style.css?v=20261020b" />
+  <link rel="stylesheet" href="css/style.css?v=20261230o" />
 </head>
 <body>
-  <!-- Ambient circuit background -->
-  <div class="ambient" aria-hidden="true">
-    <div class="glow"></div>
-    <canvas id="circuit"></canvas>
+  <canvas id="liquid" aria-hidden="true"></canvas>
+  <div id="page">
+    <button class="theme glass" data-glass="soft" aria-label="Dark mode" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></g><path class="moon" d="M19.6 14.6A8 8 0 0 1 9.4 4.4a8 8 0 1 0 10.2 10.2z"/></svg>
+    </button>
+    <!-- Both pages, home and about, render here from js/views.js -->
+    <main id="view"></main>
   </div>
-  <canvas id="scene" aria-hidden="true"></canvas>
 
-  <!-- Tabs along the top: each one is its own page -->
-  <nav class="topnav" id="topnav" aria-label="Sections">
-    <div class="tn-track">
-      <a href="#/home" data-tab="home">Home</a>
-      <a href="#/about" data-tab="about">About</a>
-      <a href="#/experience" data-tab="experience">Experience</a>
-      <a href="#/projects" data-tab="projects">Projects</a>
-      <a href="#/skills" data-tab="skills">Skills</a>
-      <a href="#/contact" data-tab="contact">Contact</a>
-    </div>
-  </nav>
+  <!-- An opened record, country or resume, and the hover label, render here -->
+  <div id="stage"></div>
+  <div id="tip" class="tip glass" data-glass="soft" role="tooltip"></div>
 
-  <!-- Routed views render here -->
-  <main id="view" class="view" tabindex="-1"></main>
-
-  <!-- Full-screen transition overlay -->
-  <div id="transition" class="transition-layer" aria-hidden="true"></div>
-
-  <script src="js/data.js?v=20261020b"></script>
-  <script src="js/effects.js?v=20261020b"></script>
-  <script src="js/circuit.js?v=20261020b"></script>
-  <script src="js/transitions.js?v=20261020b"></script>
-  <script src="js/head.js?v=20261020b"></script>
-  <script src="js/skillbrain.js?v=20261020b"></script>
-  <script src="js/views.js?v=20261020b"></script>
-  <script src="js/app.js?v=20261020b"></script>
+  <script src="js/data.js?v=20261230o"></script>
+  <script src="js/glass.js?v=20261230o"></script>
+  <script src="js/covers.js?v=20261230o"></script>
+  <script src="js/sketches.js?v=20261230o"></script>
+  <script src="js/map.js?v=20261230o"></script>
+  <script src="js/lamps.js?v=20261230o"></script>
+  <script src="js/turntable.js?v=20261230o"></script>
+  <script src="js/globe.js?v=20261230o"></script>
+  <script src="js/views.js?v=20261230o"></script>
+  <script src="js/liquid.js?v=20261230o"></script>
+  <script src="js/seams.js?v=20261230o"></script>
+  <script src="js/appear.js?v=20261230o"></script>
+  <script src="js/reel.js?v=20261230o"></script>
+  <script src="js/app.js?v=20261230o"></script>
 </body>
 </html>

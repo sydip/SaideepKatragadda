@@ -1,0 +1,107 @@
+/* ==========================================================================
+   APPEAR — how things come in on the about page, once they are scrolled to.
+   Photos start as a turning record that opens up, the globe comes with sound
+   waves going out from it, and over the photos of the Travel gallery an
+   equalizer stands upright and slides from left to right. Words just fade in.
+   `.mz` waits until it is scrolled to, `.mz.late` also until the page has been
+   scrolled at all. data-as: record, waves, beam, or nothing.
+   ========================================================================== */
+(function () {
+  const BAR = 5, STEP = 11, HIGH = 46; // how thick the bars are, how far from one to the next, how long at most
+  const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+
+  /** a photo: a record that turns, slows down and opens */
+  function record(el, delay) {
+    const o = { duration: 1250, delay, fill: "backwards" }, disc = Object.assign(document.createElement("i"), { className: "groove" }); disc.setAttribute("aria-hidden", "true"); el.append(disc);
+    disc.animate([{ opacity: 1 }, { opacity: 1, offset: 0.42 }, { opacity: 0, offset: 0.85 }, { opacity: 0 }], o).onfinish = () => disc.remove();
+    return el.animate([
+      { clipPath: "circle(0% at 50% 50%)", transform: "rotate(-420deg)", easing: "cubic-bezier(.2,.7,.3,1)" },
+      { clipPath: "circle(33% at 50% 50%)", transform: "rotate(-70deg)", offset: 0.45, easing: "cubic-bezier(.3,0,.3,1)" },
+      { clipPath: "circle(35% at 50% 50%)", transform: "rotate(0deg)", offset: 0.66, easing: "cubic-bezier(.5,0,.2,1)" },
+      { clipPath: "circle(76% at 50% 50%)", transform: "rotate(0deg)" }], o);
+  }
+  /** the globe, with three waves going out from it */
+  function waves(el, delay) {
+    range(3, (i) => { const r = Object.assign(document.createElement("i"), { className: "wave" }); r.setAttribute("aria-hidden", "true"); el.prepend(r); r.animate([{ scale: 0.55, opacity: 0 }, { opacity: 0.75, offset: 0.25 }, { scale: 1.22, opacity: 0 }], { duration: 1700, delay: delay + 180 + i * 230, fill: "both", easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => r.remove(); });
+    return el.animate([{ opacity: 0, scale: 0.72 }, { opacity: 1, offset: 0.4 }, { opacity: 1, scale: 1 }], { duration: 1200, delay, fill: "backwards", easing: "cubic-bezier(.2,.8,.2,1)" });
+  }
+  const rise = (el, delay) => el.animate([{ opacity: 0, translate: "0 20px" }, { opacity: 1, translate: "0 0" }], { duration: 700, delay, fill: "backwards", easing: "cubic-bezier(.2,.8,.2,1)" });
+  const OWN = { record, waves };
+
+  /** the row of bars, `long` pixels of it. They stand on the edge that uncovers the page, or, `upright`, trail to the left of it */
+  class Bars {
+    constructor(home, long) {
+      const c = (this.canvas = document.createElement("canvas")), d = (this.dpr = Math.min(2, devicePixelRatio || 1));
+      c.className = "sweep"; c.setAttribute("aria-hidden", "true"); c.width = Math.ceil(HIGH * d); c.height = Math.ceil(long * d); c.style.width = HIGH + "px"; c.style.height = long + "px";
+      this.long = long; this.x = c.getContext("2d"); this.x.fillStyle = getComputedStyle(home).getPropertyValue("--green"); home.append(c);
+    }
+    /** at `x`, `y`; `t` in seconds; `k` from 0 to 1: how far they are out */
+    draw(x, y, t, k) {
+      const { x: g, dpr: d, long } = this, n = Math.floor((long + STEP - BAR) / STEP), from = (long - n * STEP + STEP - BAR) / 2; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, HIGH, long); g.beginPath();
+      for (let i = 0; i < n; i++) { // two slow waves run through the row, so neighbours are always close to each other
+        const h = Math.max(BAR, k * HIGH * (0.16 + 0.84 * (0.5 + 0.5 * Math.sin(i * 0.33 - t * 7.5)) * (0.62 + 0.38 * Math.sin(i * 0.107 + t * 4.2))));
+        g.roundRect(HIGH - h, from + i * STEP, h, BAR, BAR / 2);
+      }
+      g.globalAlpha = Math.min(1, k * 2.5); g.fill();
+      this.canvas.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    }
+    remove() { this.canvas.remove(); }
+  }
+
+  window.Appear = class {
+    /** `el` holds everything marked `.mz` */
+    constructor(el, { still }) {
+      this.el = el; this.still = still; this.moved = false; this.own = new Set(); this.bars = new Map(); // what plays; the equalizers that are on their way, by what they uncover
+      const seen = (list) => { const now = list.filter((e) => e.isIntersecting && this.may(e.target)).map((e) => e.target); if (now.length) this.bring(now); };
+      this.near = new IntersectionObserver(seen, { rootMargin: "0px 0px -9% 0px" }); this.edge = new IntersectionObserver(seen); // the countries come with the globe, even at the very foot of the screen
+      this.far = new IntersectionObserver(seen, { rootMargin: "0px 0px -42% 0px" }); // the gallery waits until there is something of it to see
+      addEventListener("scroll", () => {
+        if (scrollY < 6 || !el.offsetWidth) return;
+        if (!this.moved) { this.moved = true; this.watch(el.querySelectorAll(".mz.late:not(.in)")); }
+        this.end();
+      }, { passive: true });
+    }
+    may(x) { return !x.matches(".in") && (this.moved || !x.matches(".late")); }
+    eye(x) { return x.dataset.as === "beam" ? this.far : x.matches(".at-list") ? this.edge : this.near; }
+    watch(all) { for (const x of all) { this.eye(x).unobserve(x); this.eye(x).observe(x); } }
+    /** at the very end of the page (or where it all fits on the screen) nothing can come further up, so the rest comes in */
+    end() {
+      if (!this.el.offsetWidth || scrollY + innerHeight < document.documentElement.scrollHeight - 8) return;
+      this.bring([...this.el.querySelectorAll(".mz:not(.in)")].filter((x) => { if (!this.may(x) || !x.offsetWidth) return false; const b = x.getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }));
+    }
+    /** everything in these parts is hidden again and comes in anew */
+    again(...parts) {
+      this.moved = scrollY > 5;
+      for (const [x, r] of this.bars) this.done(x, r);
+      for (const p of parts) { const all = [...(p.matches(".mz") ? [p] : []), ...p.querySelectorAll(".mz")]; for (const x of all) { x.classList.remove("in"); for (const a of this.own) if (a.of === x) a.cancel(); } this.watch(all); }
+      clearTimeout(this.late); this.late = setTimeout(() => this.end(), 400);
+    }
+    bring(list) {
+      let i = 0;
+      for (const x of list) {
+        this.eye(x).unobserve(x); x.classList.add("in"); if (this.still) continue;
+        const as = x.dataset.as; if (as === "beam") this.slide(x); else this.play(x, OWN[as] || rise, i++ * 85);
+      }
+    }
+    /** a photo, the globe, or something that just rises */
+    play(x, how, delay) {
+      const a = how(x, delay); a.of = x; this.own.add(a);
+      a.onfinish = a.oncancel = () => { this.own.delete(a); if (a.playState === "idle") x.querySelectorAll(".groove, .wave").forEach((i) => i.remove()); };
+    }
+    done(x, r) { cancelAnimationFrame(r.frame); r.bars.remove(); this.bars.delete(x); x.style.clipPath = ""; x.classList.remove("sliding"); }
+
+    /** the upright one, from the left edge of the screen to the right. `x` is as wide as the page */
+    slide(x) {
+      const base = this.el.getBoundingClientRect(), b = x.getBoundingClientRect(), photo = x.querySelector(".pic").getBoundingClientRect(), wide = b.width, ms = Math.min(1900, 1150 + wide * 0.35), t0 = performance.now();
+      const r = { bars: new Bars(this.el, photo.height) }; this.bars.set(x, r); x.classList.add("sliding"); // the captions come after it x.style.clipPath = "inset(0 100% 0 0)";
+      const go = (now) => {
+        const p = Math.min(1, Math.max(0, now - t0) / ms), at = (wide + HIGH) * (p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p));
+        if (p === 1) return this.done(x, r);
+        x.style.clipPath = `inset(-40px ${Math.max(-40, wide - at).toFixed(1)}px -40px -40px)`;
+        r.bars.draw(b.left - base.left + at - HIGH, photo.top - base.top, (now - t0) / 1000, Math.min(1, p * 9));
+        r.frame = requestAnimationFrame(go);
+      };
+      r.frame = requestAnimationFrame(go);
+    }
+  };
+})();
