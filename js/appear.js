@@ -1,10 +1,11 @@
 /* ==========================================================================
    APPEAR — how things come in on the about page, once they are scrolled to.
-   Photos start as a turning record that opens up, the globe comes with sound
-   waves going out from it, and over the photos of the Travel gallery an
-   equalizer stands upright and slides from left to right. Words just fade in.
+   The portrait starts as a turning record that opens up, the photos of the
+   hobbies stand up out of an equalizer, the globe comes with sound waves going
+   out from it, and over the photos of the Travel gallery an equalizer stands
+   upright and slides from left to right. Words just fade in.
    `.mz` waits until it is scrolled to, `.mz.late` also until the page has been
-   scrolled at all. data-as: record, waves, beam, or nothing.
+   scrolled at all. data-as: record, levels, waves, beam, or nothing.
    ========================================================================== */
 (function () {
   const BAR = 5, STEP = 11, HIGH = 46; // how thick the bars are, how far from one to the next, how long at most
@@ -20,13 +21,33 @@
       { clipPath: "circle(35% at 50% 50%)", transform: "rotate(0deg)", offset: 0.66, easing: "cubic-bezier(.5,0,.2,1)" },
       { clipPath: "circle(76% at 50% 50%)", transform: "rotate(0deg)" }], o);
   }
+  /** a photo: cut into the bars of an equalizer, which dance, grow and close up to the whole picture. Those that come in together move as one */
+  function levels(el) {
+    const W = el.offsetWidth, H = el.offsetHeight, d = Math.min(2, devicePixelRatio || 1), n = Math.max(6, Math.round(W / 21)), step = W / n, tip = Math.max(4, Math.min(6, step * 0.24));
+    const c = Object.assign(document.createElement("canvas"), { className: "levels", width: Math.ceil(W * d), height: Math.ceil(H * d) }), g = c.getContext("2d"), soft = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+    c.setAttribute("aria-hidden", "true"); g.scale(d, d); g.fillStyle = getComputedStyle(el).getPropertyValue("--green"); el.append(c);
+    const a = el.animate([{ opacity: 1 }, { opacity: 1 }], 1500), end = () => { c.remove(); if (!el.querySelector(".levels")) el.style.clipPath = ""; };
+    const go = () => {
+      if (a.playState !== "running") return;
+      const ms = a.currentTime || 0, p = Math.min(1, ms / 1500), t = performance.now() / 1000, up = 0.30 * soft(0, 0.24, p) + 0.70 * soft(0.34, 0.92, p), dance = 0.26 * soft(0, 0.16, p) * (1 - soft(0.62, 0.94, p)), gap = 2 * (1 - soft(0.68, 0.92, p)), shape = [];
+      g.clearRect(0, 0, W, H); g.globalAlpha = 1 - soft(0.84, 1, p); g.beginPath();
+      for (let i = 0; i < n; i++) { // two slow waves run through the row, so neighbours are always close to each other
+        const h = H * Math.min(1, Math.max(0, up + dance * (0.62 * Math.sin(i * 0.62 - t * 8) + 0.38 * Math.sin(i * 0.23 + t * 5)))), x = i * step + gap, x1 = (i + 1) * step - gap, y = H - h;
+        shape.push(`${x.toFixed(1)}px ${H}px,${x.toFixed(1)}px ${y.toFixed(1)}px,${x1.toFixed(1)}px ${y.toFixed(1)}px,${x1.toFixed(1)}px ${H}px`); g.rect(x, y, x1 - x, Math.min(tip, h));
+      }
+      g.fill(); el.style.clipPath = `polygon(${shape.join()})`;
+      requestAnimationFrame(go);
+    };
+    el.style.clipPath = "inset(100% 0 0 0)"; a.addEventListener("finish", end); a.addEventListener("cancel", end); requestAnimationFrame(go);
+    return a;
+  }
   /** the globe, with three waves going out from it */
   function waves(el, delay) {
     range(3, (i) => { const r = Object.assign(document.createElement("i"), { className: "wave" }); r.setAttribute("aria-hidden", "true"); el.prepend(r); r.animate([{ scale: 0.55, opacity: 0 }, { opacity: 0.75, offset: 0.25 }, { scale: 1.22, opacity: 0 }], { duration: 1700, delay: delay + 180 + i * 230, fill: "both", easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => r.remove(); });
     return el.animate([{ opacity: 0, scale: 0.72 }, { opacity: 1, offset: 0.4 }, { opacity: 1, scale: 1 }], { duration: 1200, delay, fill: "backwards", easing: "cubic-bezier(.2,.8,.2,1)" });
   }
   const rise = (el, delay) => el.animate([{ opacity: 0, translate: "0 20px" }, { opacity: 1, translate: "0 0" }], { duration: 700, delay, fill: "backwards", easing: "cubic-bezier(.2,.8,.2,1)" });
-  const OWN = { record, waves };
+  const OWN = { record, levels, waves };
 
   /** the row of bars, `long` pixels of it. They stand on the edge that uncovers the page, or, `upright`, trail to the left of it */
   class Bars {

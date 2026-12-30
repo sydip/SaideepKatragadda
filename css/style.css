@@ -308,6 +308,7 @@ h1 { font-size: clamp(46px, 7.1vw, 104px); line-height: .95; }
 .rl-track .cap { transition: opacity .6s; } .rl-track:is(.sliding, :not(.in)) .cap { opacity: 0; }
 .sweep { position: absolute; z-index: 5; left: 0; top: 0; pointer-events: none; }
 .groove { position: absolute; z-index: 3; inset: 0; pointer-events: none; background: radial-gradient(circle, var(--wall) 0 4px, var(--green) 4.6px 34px, #0a0a0a 35px 38px, transparent 38.6px), conic-gradient(from 20deg, transparent 0 6%, rgba(255, 255, 255, .2) 11%, transparent 17% 50%, transparent 56%, rgba(255, 255, 255, .16) 61%, transparent 67%), repeating-radial-gradient(circle, #1c1b1b 0 1.2px, #0c0c0c 1.2px 3px); }
+.levels { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wave { position: absolute; inset: 4%; border: 2px solid var(--green); border-radius: 50%; pointer-events: none; }
 .panel { position: relative; }
 @keyframes panel { from { opacity: 0; translate: 0 14px; } }

@@ -119,7 +119,7 @@
   /** a picture in its frame, or what stands in for it until there is one */
   const frame = (src, alt, blank = "") => (src ? `<img src="${src}" alt="${alt}" loading="lazy" draggable="false">` : blank);
   const hobbies = () => `<ul class="prints wrap">${S.hobbies.map((h) => `
-    <li class="print" style="--r:${h.shape}"><div class="pic mz${h.photo ? "" : " is-blank"}" data-as="record">${frame(h.photo, h.title, `<svg class="sketch" viewBox="0 0 200 200" aria-hidden="true">${SKETCHES[h.id]}</svg>`)}</div><h2 class="mz">${h.title}</h2></li>`).join("")}</ul>`;
+    <li class="print" style="--r:${h.shape}"><div class="pic mz${h.photo ? "" : " is-blank"}" data-as="levels">${frame(h.photo, h.title, `<svg class="sketch" viewBox="0 0 200 200" aria-hidden="true">${SKETCHES[h.id]}</svg>`)}</div><h2 class="mz">${h.title}</h2></li>`).join("")}</ul>`;
 
   /** the outline of a country, for a slide without a photo */
   const outline = (id) => `<svg class="outline" viewBox="0 0 ${M.lands[id].size.join(" ")}" aria-hidden="true"><path d="${M.lands[id].near}"/></svg>`;
